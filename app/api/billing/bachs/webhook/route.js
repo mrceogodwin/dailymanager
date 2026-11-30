@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Bachs, webhooks, BachsWebhookError } from "@bachs/sdk";
 import { pool, query } from "../../../../../lib/db";
 import { decryptProviderPayload, getProviderMode } from "../../../../../lib/provider-secrets";
+import { shouldRetainWorkspaceAccess } from "../../../../../lib/billing-subscription-access.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -144,7 +145,8 @@ export async function POST(request) {
             subscription.current_period_start || null, subscription.current_period_end || null,
             Boolean(subscription.cancel_at_period_end), subscription.canceled_at || null]
         );
-        if (["active", "trialing", "past_due"].includes(status)) {
+        const retainsPaidAccess = shouldRetainWorkspaceAccess(status, subscription.current_period_end);
+        if (retainsPaidAccess) {
           await client.query("UPDATE workspaces SET plan='team',updated_at=NOW() WHERE id=$1", [workspaceId]);
         } else {
           await client.query("UPDATE workspaces SET plan='free',updated_at=NOW() WHERE id=$1", [workspaceId]);
