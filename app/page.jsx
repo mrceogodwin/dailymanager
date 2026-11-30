@@ -138,6 +138,9 @@ export default function Home() {
   const [authError, setAuthError] = useState("");
   const [busy, setBusy] = useState(false);
   const [user, setUser] = useState(null);
+  const [verificationSending, setVerificationSending] = useState(false);
+  const [verificationNotice, setVerificationNotice] = useState("");
+  const [verificationError, setVerificationError] = useState("");
   const [workspace, setWorkspace] = useState(null);
   const [billingStatus, setBillingStatus] = useState(null);
   const [billingLoading, setBillingLoading] = useState(false);
@@ -212,6 +215,22 @@ export default function Home() {
   const [recurringCount, setRecurringCount] = useState("4");
   const [recurringPriority, setRecurringPriority] = useState("medium");
   const [recurringProject, setRecurringProject] = useState("");
+
+  async function requestEmailVerification() {
+    if (verificationSending) return;
+    setVerificationSending(true);
+    setVerificationNotice("");
+    setVerificationError("");
+    try {
+      const result = await api("/api/auth/verification/request", { method: "POST", body: JSON.stringify({}) });
+      setVerificationNotice(result.message || "Verification email sent. Check your inbox.");
+      if (result.verified) await refresh();
+    } catch (error) {
+      setVerificationError(error.message || "Could not send a verification email.");
+    } finally {
+      setVerificationSending(false);
+    }
+  }
 
   async function loadNotifications() {
     setNotificationsLoading(true);
@@ -1372,6 +1391,15 @@ export default function Home() {
       </aside>
       <section className="main-panel">
         <header className="topbar"><button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="workspace-sidebar" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(value => !value)}><Menu size={20}/></button><div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><b>{active}</b></div><button type="button" aria-label={"How to use " + active} title={"How to use " + active} onClick={() => setGuideOpen(value => !value)} style={{width:15,height:15,minWidth:15,padding:0,marginLeft:5,border:"1px solid var(--muted,#737b7e)",borderRadius:"50%",background:"transparent",color:"var(--muted,#9ba2a4)",fontSize:9,lineHeight:"13px",fontWeight:700,cursor:"pointer",opacity:.72}}>!</button><span role="status" aria-live="polite" title={syncStatus==="synced"?"All changes synced":syncStatus==="syncing"?"Syncing changes":syncStatus==="offline"?"Offline — changes stay on this device":syncStatus==="error"?"Sync paused — changes remain on this device":"Changes waiting to sync"} style={{display:"inline-flex",alignItems:"center",gap:5,marginLeft:10,whiteSpace:"nowrap",fontSize:10,color:"var(--muted,#9ba2a4)"}}><span style={{width:6,height:6,borderRadius:"50%",background:syncStatus==="synced"?"#64c995":syncStatus==="syncing"?"#e9b65e":syncStatus==="error"?"#e58b78":"#d8a65c"}}/>{syncStatus==="synced"?"Synced":syncStatus==="syncing"?"Syncing":syncStatus==="offline"?"Offline":syncStatus==="error"?"Sync paused":failedSyncCount ? failedSyncCount+" failed" : pendingSyncCount+" waiting"}</span>{(pendingSyncCount>0||syncStatus==="error")&&<button type="button" onClick={retryFailedOfflineChanges} disabled={syncStatus==="syncing"||syncStatus==="offline"} title={syncStatus==="offline"?"Reconnect to retry pending changes":"Retry pending changes"} aria-label="Retry offline changes" style={{display:"inline-flex",alignItems:"center",gap:5,padding:"5px 8px",border:"1px solid var(--line,#303538)",borderRadius:7,background:"transparent",color:"var(--muted,#9ba2a4)",fontSize:10,cursor:syncStatus==="syncing"||syncStatus==="offline"?"not-allowed":"pointer",opacity:syncStatus==="syncing"||syncStatus==="offline"?.55:1}}><RefreshCw size={11}/>{syncStatus==="syncing"?"Retrying…":"Retry"}</button>}<div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search tasks, descriptions & projects…"/>{search ? <button type="button" aria-label="Clear search" title="Clear search" onClick={()=>setSearch("")} style={{display:"inline-flex",alignItems:"center",justifyContent:"center",border:0,background:"transparent",color:"inherit",cursor:"pointer",padding:4}}><X size={15}/></button> : <kbd>⌕</kbd>}</div><div style={{position:"relative"}}><button className="icon-button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={()=>{const next=!notificationsOpen;setNotificationsOpen(next);if(next)loadNotifications();}} style={{position:"relative"}}><Bell size={18}/>{unreadNotifications>0&&<span style={{position:"absolute",right:5,top:4,minWidth:15,height:15,padding:"0 3px",borderRadius:99,background:"#f06b57",color:"#fff",fontSize:9,fontWeight:800,display:"grid",placeItems:"center"}}>{unreadNotifications>9?"9+":unreadNotifications}</span>}</button>{notificationsOpen&&<section role="dialog" aria-label="Notifications" style={{position:"absolute",right:0,top:48,width:360,maxWidth:"88vw",maxHeight:"min(70vh,520px)",overflowY:"auto",zIndex:130,padding:14,border:"1px solid var(--line,#343a3c)",borderRadius:15,background:"var(--panel,#191c1e)",color:"var(--text,#f4f2ef)",boxShadow:"0 22px 60px #0009"}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:10}}><b style={{fontSize:14}}>Notifications</b><div style={{display:"flex",gap:10,alignItems:"center"}}>{unreadNotifications>0&&<button type="button" onClick={markAllNotificationsRead} style={{border:0,background:"transparent",color:"var(--accent,#ff9878)",fontSize:11,cursor:"pointer"}}>Mark all read</button>}<button type="button" aria-label="Close notifications" onClick={()=>setNotificationsOpen(false)} style={{border:0,background:"transparent",color:"inherit",fontSize:18,cursor:"pointer"}}>×</button></div></div>{notificationsLoading?<p className="empty-state">Loading notifications…</p>:!notifications.length?<p className="empty-state">You’re all caught up. New task assignments will appear here.</p>:notifications.map(item=><button key={item.id} type="button" onClick={()=>openNotification(item)} style={{display:"grid",width:"100%",textAlign:"left",gap:4,padding:"11px 9px",border:0,borderTop:"1px solid var(--line,#343a3c)",background:item.read_at?"transparent":"var(--surface-muted,rgba(240,107,87,.09))",color:"inherit",cursor:"pointer"}}><span style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8}}><b style={{fontSize:12}}>{item.title}</b>{!item.read_at&&<span style={{width:7,height:7,borderRadius:9,background:"#f06b57",flexShrink:0}}/>}</span><span style={{fontSize:12,color:"var(--muted,#a9b0b2)",lineHeight:1.45}}>{item.body}</span><span style={{fontSize:10,color:"var(--muted,#a9b0b2)"}}>{new Date(item.created_at).toLocaleString()}</span></button>)}</section>}</div><div className="top-avatar">{userInitials}</div></div></header>
+        {!user.email_verified_at && <section role="status" aria-live="polite" style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,flexWrap:"wrap",margin:"16px 24px 0",padding:"13px 16px",border:"1px solid rgba(235,181,93,.35)",borderRadius:13,background:"rgba(235,181,93,.08)"}}>
+          <div style={{minWidth:220,flex:"1 1 260px"}}>
+            <b style={{display:"block",fontSize:13,color:"var(--text,#f4f2ef)"}}>Verify your email address</b>
+            <span style={{display:"block",marginTop:4,fontSize:12,lineHeight:1.5,color:"var(--muted,#a9b0b2)"}}>Your workspace stays available. Email verification is required before starting a paid subscription.</span>
+            {verificationNotice && <span style={{display:"block",marginTop:6,fontSize:12,color:"#8fe0b0"}}>{verificationNotice}</span>}
+            {verificationError && <span role="alert" style={{display:"block",marginTop:6,fontSize:12,color:"#ff9a9a"}}>{verificationError}</span>}
+          </div>
+          <button type="button" onClick={requestEmailVerification} disabled={verificationSending} style={{border:0,borderRadius:9,padding:"10px 14px",background:"#e8bd76",color:"#20170b",fontSize:12,fontWeight:800,cursor:verificationSending?"wait":"pointer",opacity:verificationSending?.7:1}}>{verificationSending?"Sending…":"Resend verification email"}</button>
+        </section>}
         <div className="content">
           <div className="welcome-row"><div><div className="eyebrow"><span className="eyebrow-dot"/> YOUR WORKSPACE</div><h1>{heading}</h1><p className="subtitle">{active==="Overview"?"A little progress each day adds up to big results.":"Your DailyManager workspace, all in one place."}</p></div>{!selectedFeature && ["Overview","My tasks","Task board","Task table","Planner","Calendar","Projects","Notes"].includes(active) && <button className="primary-button" onClick={()=>active==="Projects"?create("project"):active==="Notes"?create("note"):openTaskComposer()}><Plus size={17}/> {active==="Projects"?"New project":active==="Notes"?"New note":"New task"}</button>}</div>
           {selectedFeature && active===selectedFeature.name && <section className="panel feature-detail-screen">
