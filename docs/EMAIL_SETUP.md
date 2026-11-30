@@ -18,7 +18,7 @@ In the DailyManager Vercel project, configure these values separately for Previe
 
 - `RESEND_API_KEY`: a server-side Resend API key with permission to send from the verified domain.
 - `DAILYMANAGER_FROM_EMAIL`: the verified sender identity, including its display name if desired.
-- `DAILYMANAGER_APP_URL`: the canonical HTTPS URL for the matching environment. This is already configured for the current project.
+- `DAILYMANAGER_APP_URL` (optional): the canonical HTTPS URL for the environment. Account-action emails use the validated same-origin request URL when this override is absent.
 
 Keep the API key as a sensitive environment variable. Do not use a `NEXT_PUBLIC_` prefix, paste it into chat, or commit it to GitHub. Redeploy the affected environment after changing variables.
 
@@ -32,7 +32,7 @@ Use a Resend test key or a restricted key for Preview where possible. Do not cop
 4. Send a test message to an inbox you control.
 5. Confirm delivery in the inbox and in Resend's email logs. Check spam/junk if it is not in the inbox.
 
-The status endpoint reports only whether required settings are present; it never returns secret values. Test sending is platform-admin-only, same-origin checked, and rate-limited.
+The status endpoint reports whether the Resend key, sender identity, and a valid application URL source are available; it never returns secret values. Test sending is platform-admin-only, same-origin checked, and rate-limited.
 
 ## 4. Test account journeys
 
