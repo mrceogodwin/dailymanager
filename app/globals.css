@@ -507,7 +507,7 @@
 .chip-top { animation: landingFloatTop 7.5s ease-in-out -1.2s infinite; }
 .chip-bottom { animation: landingFloatBottom 8.5s ease-in-out -3.4s infinite; }
 .hero-image-tile { animation: landingTileFloat 8s ease-in-out -2s infinite; transition: border-color .3s ease,box-shadow .3s ease; }
-.mock-focus { animation: focusGlow 6s ease-in-out 1.6s infinite alternate; }
+.mock-focus { animation: landingFocusGlow 6s ease-in-out 1.6s infinite alternate; }
 .mock-typing-line { clip-path: inset(0 100% 0 0); animation: landingTypingReveal 2.3s steps(34,end) 1.15s forwards; }
 .mock-stat b { animation: landingStatArrive .65s cubic-bezier(.2,.8,.2,1) both; }
 .mock-stat:nth-child(2) b { animation-delay: .12s; }
@@ -597,6 +597,7 @@
 @keyframes landingFloatTop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @keyframes landingFloatBottom { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
 @keyframes landingTileFloat { 0%,100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-7px); } }
+@keyframes landingFocusGlow { from { box-shadow: 0 0 0 0 #a48aff00; } to { box-shadow: 0 0 26px #a48aff13; } }
 @keyframes landingTypingReveal { to { clip-path: inset(0 0 0 0); } }
 @keyframes landingStatArrive { from { opacity: .3; transform: translateY(7px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes landingChartGrow { to { transform: scaleY(1); } }
