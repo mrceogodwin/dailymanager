@@ -10,7 +10,7 @@ export async function GET() {
   try {
     const user = await getSessionUser();
     if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
-    const [workspace, workspacesResult] = await Promise.all([
+    const [workspace, workspacesResult, verificationResult] = await Promise.all([
       getWorkspaceForUser(user.id),
       query(
         `SELECT w.id, w.name, w.plan, w.trial_ends_at, w.owner_user_id, m.role
@@ -20,6 +20,7 @@ export async function GET() {
           ORDER BY w.created_at ASC, w.id ASC`,
         [user.id]
       ),
+      query("SELECT email_verified_at FROM app_users WHERE id=$1 LIMIT 1", [user.id]),
     ]);
     const workspaces = workspacesResult.rows;
     if (!workspace) return NextResponse.json({ error: "No workspace is linked to this account." }, { status: 409 });
@@ -43,7 +44,7 @@ export async function GET() {
                     (SELECT COUNT(*)::int FROM workspace_members WHERE workspace_id = $1) AS members_total`, [workspace.id]),
     ]);
     return NextResponse.json({
-      user: { id: user.id, name: user.name, email: user.email },
+      user: { id: user.id, name: user.name, email: user.email, email_verified_at: verificationResult.rows[0]?.email_verified_at || null },
       workspace,
       workspaces,
       projects: projectsResult.rows,
