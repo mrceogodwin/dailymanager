@@ -144,7 +144,11 @@ export async function POST(request) {
             subscription.current_period_start || null, subscription.current_period_end || null,
             Boolean(subscription.cancel_at_period_end), subscription.canceled_at || null]
         );
-        if (["active", "trialing", "past_due"].includes(status)) {
+        const periodEnd = subscription.current_period_end ? new Date(subscription.current_period_end) : null;
+        const hasPaidTimeRemaining = Boolean(periodEnd && !Number.isNaN(periodEnd.getTime()) && periodEnd.getTime() > Date.now());
+        const retainsPaidAccess = ["active", "trialing", "past_due"].includes(status)
+          || (status === "cancelled" && hasPaidTimeRemaining);
+        if (retainsPaidAccess) {
           await client.query("UPDATE workspaces SET plan='team',updated_at=NOW() WHERE id=$1", [workspaceId]);
         } else {
           await client.query("UPDATE workspaces SET plan='free',updated_at=NOW() WHERE id=$1", [workspaceId]);
