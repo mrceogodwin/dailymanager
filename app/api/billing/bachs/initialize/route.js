@@ -26,6 +26,10 @@ export async function POST(request) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Request could not be verified." }, { status: 403 });
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  const verification = await query("SELECT email_verified_at FROM app_users WHERE id=$1 LIMIT 1", [user.id]);
+  if (!verification.rows[0]?.email_verified_at) {
+    return NextResponse.json({ error: "Verify your email address before starting a paid subscription." }, { status: 403 });
+  }
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   const interval = body?.interval === "monthly" ? "monthly" : null;
