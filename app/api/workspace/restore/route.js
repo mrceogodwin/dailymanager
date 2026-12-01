@@ -121,8 +121,8 @@ export async function POST(request) {
       }
 
       for (const task of checked.collections.tasks) {
-        const sourceAssignee = task.assigned_to ?? task.assignee_user_id ?? null;
-        const mappedAssignee = sourceAssignee === null ? null : (checked.sourceUserToCurrentUser.get(String(sourceAssignee)) || null);
+        const sourceAssignees = [task.assignee_user_id, task.assigned_to].filter(value => value !== undefined && value !== null && String(value).trim() !== "");
+        const mappedAssignee = sourceAssignees.map(value => checked.sourceUserToCurrentUser.get(String(value))).find(Boolean) || null;
         const projectId = task.project_id ? projectIdMap.get(String(task.project_id)) : null;
         const inserted = await client.query(
           "INSERT INTO tasks (workspace_id, project_id, title, description, status, priority, due_at, assignee_user_id, assigned_to, created_by, completed_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id",
