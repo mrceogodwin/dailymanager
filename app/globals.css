@@ -465,3 +465,172 @@
   border-color: #c9785e !important;
   color: #6d3025 !important;
 }
+
+
+
+/* Premium landing motion system — scoped to the public marketing experience. */
+.landing { overflow: clip; scroll-behavior: smooth; scroll-padding-top: 92px; }
+.landing-nav {
+  position: sticky; top: 0; z-index: 30; background: rgba(9,10,14,.78);
+  backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-bottom-color: rgba(255,255,255,.075);
+  transition: background .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.landing-nav:hover { background: rgba(9,10,14,.9); border-bottom-color: rgba(177,155,255,.16); }
+.landing-brand .landing-mark { transition: transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease; }
+.landing-brand:hover .landing-mark { transform: rotate(0deg) translateY(-1px); box-shadow: inset 0 1px #ffffff20,0 10px 26px #8f74e533; }
+.landing-links a,.landing-login,.landing-nav-cta,.hero-primary,.hero-secondary,.landing-bottom-cta>button,.price-card>button,.testimonial-controls button {
+  transition: color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,filter .2s ease;
+}
+.landing a:focus-visible,.landing button:focus-visible { outline: 2px solid #c8b9ff; outline-offset: 4px; }
+.landing-nav-cta:active,.hero-primary:active,.landing-submit:active,.landing-bottom-cta>button:active {
+  transform: translateY(1px) scale(.99); box-shadow: 0 2px 0 #5c489c,0 7px 18px #8e72e522;
+}
+.hero-copy h1 .hero-title-line,.hero-copy h1 .hero-title-gradient { display: block; }
+.hero-copy h1 .hero-title-line { color: #f8f7fb; background: none; -webkit-text-fill-color: currentColor; }
+.hero-copy h1 .hero-title-gradient {
+  background: linear-gradient(95deg,#c7b8ff 0%,#a28aff 42%,#ffb6a1 100%);
+  background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.hero-copy h1 { text-wrap: balance; }
+.hero-visual { transform-style: preserve-3d; }
+.product-window { transition: transform .75s cubic-bezier(.2,.75,.2,1),box-shadow .75s ease; will-change: transform; }
+@media (hover:hover) and (pointer:fine) {
+  .product-window:hover { transform: rotateY(-3deg) rotateX(1deg) rotateZ(0deg) translate3d(0,-4px,0); box-shadow: 0 55px 125px #000c,0 0 0 6px #ffffff06,0 0 70px #9f84ff16,inset 0 1px #ffffff18; }
+  .floating-chip:hover,.hero-image-tile:hover { border-color: #8370bd; box-shadow: 0 24px 55px #000b,0 0 25px #9e87ff1d,inset 0 1px #ffffff1b; }
+}
+.landing-glow-one { animation: landingAmbientDrift 19s ease-in-out infinite alternate; }
+.landing-glow-two { animation: landingAmbientDrift 25s ease-in-out -7s infinite alternate; }
+.orbit-a { animation: landingOrbitA 42s linear infinite; }
+.orbit-b { animation: landingOrbitB 58s linear infinite; }
+.floating-chip { will-change: transform; }
+.chip-top { animation: landingFloatTop 7.5s ease-in-out -1.2s infinite; }
+.chip-bottom { animation: landingFloatBottom 8.5s ease-in-out -3.4s infinite; }
+.hero-image-tile { animation: landingTileFloat 8s ease-in-out -2s infinite; transition: border-color .3s ease,box-shadow .3s ease; }
+.mock-focus { animation: landingFocusGlow 6s ease-in-out 1.6s infinite alternate; }
+.mock-typing-line { clip-path: inset(0 100% 0 0); animation: landingTypingReveal 2.3s steps(34,end) 1.15s forwards; }
+.mock-stat b { animation: landingStatArrive .65s cubic-bezier(.2,.8,.2,1) both; }
+.mock-stat:nth-child(2) b { animation-delay: .12s; }
+.mock-stat:nth-child(3) b { animation-delay: .24s; }
+.mock-chart i { transform: scaleY(0); transform-origin: bottom center; animation: landingChartGrow .9s cubic-bezier(.2,.8,.2,1) both; }
+.mock-chart i:nth-child(1) { animation-delay: .12s; }
+.mock-chart i:nth-child(2) { animation-delay: .17s; }
+.mock-chart i:nth-child(3) { animation-delay: .22s; }
+.mock-chart i:nth-child(4) { animation-delay: .27s; }
+.mock-chart i:nth-child(5) { animation-delay: .32s; }
+.mock-chart i:nth-child(6) { animation-delay: .37s; }
+.mock-chart i:nth-child(7) { animation-delay: .42s; }
+.mock-chart i:nth-child(8) { animation-delay: .47s; }
+.mock-chart i:nth-child(9) { animation-delay: .52s; }
+.mock-chart i:nth-child(10) { animation-delay: .57s; }
+.mock-chart i:nth-child(11) { animation-delay: .62s; }
+.mock-chart i:nth-child(12) { animation-delay: .67s; }
+.mock-task:nth-of-type(2)>i { position: relative; border-color: #8f7add; background: #8f7add; }
+.mock-task:nth-of-type(2)>i::after {
+  content: ""; position: absolute; width: 4px; height: 7px; left: 2px; top: 0;
+  border: solid #17151f; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0); transform-origin: center;
+  animation: landingCheckIn .35s ease .85s forwards;
+}
+.landing-marquee {
+  overflow: hidden; justify-content: flex-start; flex-wrap: nowrap; padding-left: 0; padding-right: 0;
+  mask-image: linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+}
+.marquee-track { display: flex; width: max-content; flex: 0 0 auto; animation: landingMarquee 34s linear infinite; }
+.marquee-group { display: flex; align-items: center; justify-content: space-around; gap: clamp(13px,3vw,43px); padding: 0 clamp(13px,3vw,43px); white-space: nowrap; }
+.landing-marquee:hover .marquee-track { animation-play-state: paused; }
+.feature-card { transition: border-color .28s ease,box-shadow .28s ease,background .28s ease,transform .28s cubic-bezier(.2,.8,.2,1); }
+.feature-card .feature-symbol,.feature-card .mini-check.checked { transition: transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease; }
+.feature-card.is-visible .stack-progress i { animation: landingProgressFill 1s cubic-bezier(.2,.8,.2,1) both; }
+.feature-card.is-visible .stack-progress:nth-of-type(2) i { animation-delay: .12s; }
+.feature-card.is-visible .stack-progress:nth-of-type(4) i { animation-delay: .24s; }
+.feature-card.is-visible .stack-progress:nth-of-type(6) i { animation-delay: .36s; }
+@media (hover:hover) and (pointer:fine) {
+  .feature-card:hover { border-color: #66588a; box-shadow: 0 24px 60px #0007,0 0 34px #a38aff12,inset 0 1px #ffffff0e; background: linear-gradient(145deg,#1b1b27,#111117); }
+  .feature-card:hover .feature-symbol { transform: translateY(-2px) rotate(-4deg); box-shadow: 0 8px 20px #0004; }
+  .landing.motion-enabled .feature-card.is-visible:hover { transform: translateY(-7px); }
+  .price-card:hover { transform: translateY(-6px); border-color: #65558a; box-shadow: 0 20px 50px #0007,0 0 30px #a38aff12; }
+  .price-card-featured:hover { border-color: #b39fff; box-shadow: 0 22px 55px #5f48ad28,0 0 36px #a38aff20; }
+}
+.workflow-orb { animation: landingOrbFloat 7s ease-in-out infinite; }
+.workflow-glow { animation: landingGlowPulse 6s ease-in-out infinite alternate; }
+.note-a { animation: workflowNoteA 7s ease-in-out -1s infinite; }
+.note-b { animation: workflowNoteB 8s ease-in-out -3s infinite; }
+.note-c { animation: workflowNoteC 7.5s ease-in-out -2s infinite; }
+.workflow-steps>div { transition: border-color .22s ease,padding-left .22s ease,background .22s ease; }
+.workflow-steps>div:hover { padding-left: 7px; border-top-color: #74649f; background: linear-gradient(90deg,#a48aff0a,transparent); }
+.testimonial-card-enter { animation: testimonialCardIn .48s cubic-bezier(.2,.8,.2,1) both; }
+.testimonial-controls button:hover { color: #fff; border-color: #8c78c6; background: #282337; transform: translateY(-2px); }
+.testimonial-dots button { cursor: pointer; }
+.testimonial-dots button:focus-visible { outline: 2px solid #c8b9ff; outline-offset: 4px; }
+.landing-bottom-cta { transition: border-color .3s ease,box-shadow .3s ease,transform .3s ease; }
+.landing-bottom-cta>button:hover,.price-card>button:hover { transform: translateY(-2px); border-color: #a18be4; box-shadow: 0 10px 28px #9b82ff20; }
+.signup-form-card { transition: border-color .3s ease,box-shadow .3s ease,transform .3s ease; }
+.signup-form-card:focus-within { border-color: #66558d; box-shadow: 0 25px 70px #0007,0 0 0 1px #a48aff18,0 0 42px #a48aff0c,inset 0 1px #ffffff10; }
+.landing-auth-form input { transition: border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+.landing-auth-form input:focus { background: #12121b; }
+.landing-submit:disabled { cursor: wait; filter: saturate(.7); opacity: .8; }
+.landing-footer a,.landing-footer .landing-mark { transition: color .2s ease,transform .3s ease; }
+.landing-footer a:hover .landing-mark { transform: rotate(0deg) translateY(-2px); }
+
+/* Scroll reveals are opt-in after hydration; without JS the page stays visible. */
+.landing.motion-enabled [data-reveal] {
+  opacity: 0; transform: translate3d(0,22px,0);
+  transition: opacity .72s cubic-bezier(.2,.7,.2,1),transform .72s cubic-bezier(.2,.7,.2,1);
+  transition-delay: .04s; will-change: opacity,transform;
+}
+.landing.motion-enabled [data-reveal].is-visible { opacity: 1; transform: none; will-change: auto; }
+.landing.motion-enabled .hero-visual[data-reveal] { transition-delay: .14s; }
+.landing.motion-enabled .feature-showcase [data-reveal]:nth-child(2) { transition-delay: .12s; }
+.landing.motion-enabled .feature-showcase [data-reveal]:nth-child(3) { transition-delay: .2s; }
+.landing.motion-enabled .workflow-visual[data-reveal] { transition-delay: .16s; }
+.landing.motion-enabled .workflow-steps [data-reveal]:nth-child(2) { transition-delay: .1s; }
+.landing.motion-enabled .workflow-steps [data-reveal]:nth-child(3) { transition-delay: .18s; }
+.landing.motion-enabled .pricing-grid [data-reveal]:nth-child(2) { transition-delay: .12s; }
+.landing.motion-enabled .pricing-grid [data-reveal]:nth-child(3) { transition-delay: .2s; }
+.landing.motion-enabled .landing-signup [data-reveal]:nth-child(2) { transition-delay: .14s; }
+
+@keyframes landingAmbientDrift { from { transform: translate3d(-2%,0,0) scale(.96); } to { transform: translate3d(5%,4%,0) scale(1.06); } }
+@keyframes landingOrbitA { from { transform: rotate(-23deg); } to { transform: rotate(337deg); } }
+@keyframes landingOrbitB { from { transform: rotate(27deg); } to { transform: rotate(387deg); } }
+@keyframes landingFloatTop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes landingFloatBottom { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+@keyframes landingTileFloat { 0%,100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-7px); } }
+@keyframes landingFocusGlow { from { box-shadow: 0 0 0 0 #a48aff00; } to { box-shadow: 0 0 26px #a48aff13; } }
+@keyframes landingTypingReveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes landingStatArrive { from { opacity: .3; transform: translateY(7px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes landingChartGrow { to { transform: scaleY(1); } }
+@keyframes landingCheckIn { to { transform: rotate(45deg) scale(1); } }
+@keyframes landingProgressFill { from { transform: scaleX(.08); } to { transform: scaleX(1); } }
+@keyframes landingMarquee { to { transform: translateX(-50%); } }
+@keyframes landingOrbFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-9px) scale(1.015); } }
+@keyframes landingGlowPulse { from { opacity: .65; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@keyframes workflowNoteA { 0%,100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-7px); } }
+@keyframes workflowNoteB { 0%,100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(3deg) translateY(8px); } }
+@keyframes workflowNoteC { 0%,100% { transform: rotate(2deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-6px); } }
+@keyframes testimonialCardIn { from { opacity: 0; transform: translate3d(16px,5px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+
+@media(max-width:760px) {
+  .landing { scroll-padding-top: 78px; }
+  .landing-nav { top: 0; }
+  .landing-marquee { padding-top: 15px; padding-bottom: 15px; }
+  .marquee-track { animation-duration: 42s; }
+  .workflow-orb { animation-duration: 9s; }
+  .note-a,.note-b,.note-c { animation-duration: 10s; }
+  .product-window { will-change: auto; }
+  .floating-chip,.hero-image-tile { animation-duration: 10s; }
+}
+@media(max-width:420px) {
+  .landing-nav { height: 66px; }
+  .marquee-group { gap: 16px; padding-left: 16px; padding-right: 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .landing { scroll-behavior: auto; }
+  .landing *,.landing *::before,.landing *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important; transition-duration: .01ms !important;
+  }
+  .landing-glow-one,.landing-glow-two,.orbit-a,.orbit-b,.floating-chip,.hero-image-tile,
+  .workflow-orb,.workflow-glow,.note-a,.note-b,.note-c,.marquee-track { animation: none !important; }
+}
