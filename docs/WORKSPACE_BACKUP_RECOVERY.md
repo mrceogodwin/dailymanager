@@ -2,37 +2,80 @@
 
 ## Current release scope
 
-The `/restore` screen supports local inspection of version 1 DailyManager workspace exports and on-device backups. The owner-only `POST /api/workspace/restore/preview` endpoint performs a read-only comparison against the active workspace.
+The /restore screen supports local inspection of version 1 DailyManager workspace exports and on-device backups. The owner-only POST /api/workspace/restore/preview endpoint performs a read-only comparison against the active workspace and issues a short-lived confirmation only when the backup passes validation.
 
 The preflight checks:
 
 - backup format and version;
-- workspace identity (the active workspace must match the backup);
+- active workspace identity;
 - a 15 MB request limit and a 10,000-record review limit;
 - record collection shape and required project/task/note/comment IDs;
-- task-to-project and comment-to-task references;
+- duplicate source IDs and task-to-project/comment-to-task references;
 - existing project, task, note and comment IDs;
-- member matching by normalized email and assignee references.
+- member matching by normalized email and task assignee references;
+- incomplete on-device snapshots and pending offline changes.
 
-The endpoint returns `preview_only: true` and `writes_performed: false`. It does not mutate the database.
+The endpoint returns preview_only: true and writes_performed: false. It does not mutate workspace data.
 
-## Recovery policy before enabling writes
+## Append-only restore
 
-A future recovery operation must be append-only. It must never truncate, delete, or overwrite current workspace records.
+The owner-only POST /api/workspace/restore endpoint accepts a backup, the signed token from the latest preflight, and an explicit confirmation phrase.
 
-1. Require an authenticated workspace owner and same-origin request.
-2. Re-validate the uploaded backup on the server; never trust client preview results.
-3. Require a fresh, explicit confirmation tied to the exact backup digest, target workspace ID and preflight result.
-4. Start a PostgreSQL transaction and lock the target workspace row.
-5. Generate new database IDs for imported projects, tasks, notes and comments. Do not reuse source IDs.
-6. Build a source-project-ID to new-project-ID map, then a source-task-ID to new-task-ID map.
-7. Map users by normalized email only. Never import user accounts, password hashes, sessions, invitations or role grants. Unmatched assignees must become unassigned.
-8. Insert parent records before dependent records. Roll back the entire transaction on any failure.
-9. Exclude billing payments, subscription/customer records, provider identifiers, historical activity and pending offline mutation replay. These require separate audited workflows and must not be replayed as ordinary content.
-10. Record an audit event for the recovery operation without copying untrusted historical actor identities.
-11. Return inserted counts and a recovery operation identifier only after commit.
-12. Add idempotency protection so retrying a request cannot duplicate a completed import.
+The confirmation token:
 
-## Current limitation
+- is signed with DAILYMANAGER_RESTORE_CONFIRMATION_SECRET;
+- expires after 15 minutes;
+- is bound to the authenticated user, active workspace, backup SHA-256 digest and preflight fingerprint;
+- is revalidated against the current database state inside the restore transaction.
 
-There is intentionally no restore-write endpoint or restore button yet. The preview is a safety and planning step, not a promise that any backup has been restored. Do not deploy a write path until schema compatibility, transactional behavior, ID mapping and integration tests have been reviewed against a disposable PostgreSQL database.
+The restore operation:
+
+1. Requires an authenticated workspace owner and same-origin request.
+2. Re-validates the backup on the server. Client-side preview results are not trusted.
+3. Locks the target workspace row inside a PostgreSQL transaction to serialize concurrent restore attempts.
+4. Checks that the exact backup digest has not already been restored to that workspace.
+5. Generates new database IDs for imported projects, tasks, notes and comments. Source IDs are used only to reconstruct references.
+6. Builds a source-project-ID to new-project-ID map, then a source-task-ID to new-task-ID map.
+7. Maps task assignees to existing workspace members by normalized email. Unmatched assignees remain unassigned.
+8. Attributes imported comments to the workspace owner performing recovery; historical comment author identities are not recreated.
+9. Inserts content records and a workspace activity audit event in the same transaction.
+10. Commits all supported records together or rolls back the entire operation on failure.
+11. Rejects a repeat import of the exact same backup digest for the same workspace.
+
+The restore is append-only. It never truncates, deletes, overwrites or reuses existing workspace record IDs. Existing ID matches in the source backup are added as new copies, so owners should review conflict counts and avoid importing a backup that would create unwanted duplicates.
+
+## Included and excluded data
+
+Included:
+- projects;
+- tasks;
+- workspace notes;
+- task comments.
+
+Excluded:
+- billing payment history and provider references;
+- subscription/customer records;
+- historical activity events;
+- workspace invitations and role grants;
+- user accounts, password hashes and sessions;
+- queued offline mutation replay.
+
+Pending offline changes and incomplete on-device snapshots block restore until they are resolved. This prevents silent loss of unsynced or incomplete device data.
+
+## Configuration
+
+Set DAILYMANAGER_RESTORE_CONFIRMATION_SECRET as a separate sensitive variable in each Vercel environment. Use a different random value for Preview and Production. Never expose it to client-side code.
+
+## Validation before production release
+
+Before enabling this feature in Production:
+
+- apply it first to an isolated Neon Preview branch;
+- test a full export → preflight → restore round-trip;
+- verify projects, task references, notes, comments and assignee mapping;
+- verify existing records remain unchanged and restored records use new IDs;
+- verify repeat restore of the same digest is rejected;
+- verify invalid tokens, expired tokens, wrong workspaces, non-owners, malformed records and transaction failures make no partial changes;
+- verify audit history is written only after a successful commit.
+
+No restore-write test should be run against Production customer data.
