@@ -49,12 +49,19 @@ export default function RestorePreviewPage() {
   const [backupPayload, setBackupPayload] = useState(null);
   const [serverPreview, setServerPreview] = useState(null);
   const [checking, setChecking] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreConfirmed, setRestoreConfirmed] = useState(false);
+  const [restorePhrase, setRestorePhrase] = useState("");
+  const [restoreResult, setRestoreResult] = useState(null);
 
   async function inspectFile(event) {
     const file = event.target.files?.[0];
     setPreview(null);
     setBackupPayload(null);
     setServerPreview(null);
+    setRestoreConfirmed(false);
+    setRestorePhrase("");
+    setRestoreResult(null);
     setError("");
     setFileName(file?.name || "");
     if (!file) return;
@@ -80,6 +87,9 @@ export default function RestorePreviewPage() {
     setChecking(true);
     setError("");
     setServerPreview(null);
+    setRestoreConfirmed(false);
+    setRestorePhrase("");
+    setRestoreResult(null);
     try {
       const response = await fetch("/api/workspace/restore/preview", {
         method: "POST",
@@ -94,6 +104,37 @@ export default function RestorePreviewPage() {
       setError(reason.message || "Could not run the conflict check.");
     } finally {
       setChecking(false);
+    }
+  }
+
+
+
+  async function restoreBackup() {
+    if (!backupPayload || !serverPreview?.preview_token || !restoreConfirmed || restorePhrase !== "RESTORE" || restoring) return;
+    setRestoring(true);
+    setError("");
+    setRestoreResult(null);
+    try {
+      const response = await fetch("/api/workspace/restore", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          backup: backupPayload,
+          preview_token: serverPreview.preview_token,
+          confirmation: restorePhrase,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not restore this backup.");
+      setRestoreResult(result);
+      setServerPreview(null);
+      setRestoreConfirmed(false);
+      setRestorePhrase("");
+    } catch (reason) {
+      setError(reason.message || "Could not restore this backup.");
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -146,15 +187,37 @@ export default function RestorePreviewPage() {
           <p style={{fontSize:11,color:"#c9d5cd",lineHeight:1.6}}>Duplicate IDs inside backup: {Object.values(serverPreview.duplicate_source_ids || {}).reduce((sum,count)=>sum+count,0)} · Existing ID matches: {Object.values(serverPreview.existing_id_conflicts || {}).reduce((sum,count)=>sum+count,0)}.</p>
           <p style={{fontSize:12,color:"#c9d5cd",lineHeight:1.6}}>Member matching: {serverPreview.member_mapping?.matched_by_email || 0} of {serverPreview.member_mapping?.source_members || 0} matched by email. Tasks with unrecognized assignee references: {serverPreview.tasks_with_unmapped_assignees || 0}.</p>
           {(serverPreview.member_mapping?.unmatched_members || []).length>0 && <p style={{fontSize:11,color:"#e5c58e",lineHeight:1.6}}>Members needing manual review: {serverPreview.member_mapping.unmatched_members.join(", ")}</p>}
-          <p style={{fontSize:11,color:"#aab4b0",lineHeight:1.6}}>Future recovery scope: projects, tasks, notes and comments only. Billing history, subscription records and historical activity will not be imported.</p>
+          <p style={{fontSize:11,color:"#aab4b0",lineHeight:1.6}}>Recovery scope: projects, tasks, notes and comments only. Billing history, subscriptions, historical activity, account records, workspace invitations and offline mutation queues are not imported.</p>
           {(serverPreview.reference_problems || []).length>0 && <ul style={{fontSize:11,color:"#d8c7ad",lineHeight:1.6,paddingLeft:18}}>{serverPreview.reference_problems.map((problem,index)=><li key={index}>{problem}</li>)}</ul>}
           <p style={{fontSize:11,color:"#aab4b0",lineHeight:1.6,marginBottom:0}}>No records were inserted, updated or deleted. {serverPreview.recommendation}</p>
+          {serverPreview.preview_token ? <div style={{marginTop:18,padding:16,border:"1px solid #6b5730",borderRadius:12,background:"#211d16"}}>
+            <b style={{fontSize:13,color:"#f0d09b"}}>Append-only restore is available</b>
+            <p style={{fontSize:12,color:"#d8c69e",lineHeight:1.65}}>Restoring creates new copies with new IDs. It does not overwrite or delete current records. Existing ID matches will still be added as separate copies. Restored task comments will be attributed to you, and unmatched assignees will be left unassigned.</p>
+            <label style={{display:"flex",alignItems:"flex-start",gap:9,fontSize:12,color:"#e3d8c4",lineHeight:1.55}}>
+              <input type="checkbox" checked={restoreConfirmed} onChange={event=>setRestoreConfirmed(event.target.checked)} style={{marginTop:2}}/>
+              I understand this will add a second copy of the selected backup records to this workspace.
+            </label>
+            <label style={{display:"grid",gap:7,fontSize:12,color:"#e3d8c4",marginTop:12}}>
+              Type RESTORE to confirm
+              <input value={restorePhrase} onChange={event=>setRestorePhrase(event.target.value)} autoComplete="off" spellCheck={false} placeholder="RESTORE" style={{width:"100%",padding:11,border:"1px solid #6b5730",borderRadius:9,background:"#11100e",color:"#fff"}}/>
+            </label>
+            <button type="button" onClick={restoreBackup} disabled={!restoreConfirmed || restorePhrase!=="RESTORE" || restoring} style={{marginTop:12,padding:"12px 15px",border:0,borderRadius:10,background:!restoreConfirmed || restorePhrase!=="RESTORE" || restoring?"#635647":"#ffc09d",color:"#291109",fontWeight:800,cursor:!restoreConfirmed || restorePhrase!=="RESTORE" || restoring?"not-allowed":"pointer",opacity:!restoreConfirmed || restorePhrase!=="RESTORE" || restoring ? 0.65 : 1}}>{restoring?"Restoring…":"Restore backup as new copies"}</button>
+            <p style={{fontSize:11,color:"#c9bda7",lineHeight:1.6,marginBottom:0}}>This confirmation expires after 15 minutes. The server rechecks the backup and current workspace inside a database transaction before writing.</p>
+          </div> : <p style={{fontSize:12,color:"#e5c58e",lineHeight:1.6,marginTop:12}}>Restore is unavailable because this backup has validation issues or contains pending offline changes. Resolve those items and run a fresh check.</p>}
         </section>}
 
         <section style={{marginTop:20,padding:18,border:"1px solid #5c4b31",borderRadius:14,background:"#211d16"}}>
-          <b style={{fontSize:13,color:"#f0d09b"}}>Recovery writes are not enabled yet</b>
-          <p style={{fontSize:12,color:"#c9bda7",lineHeight:1.7,marginBottom:0}}>This screen validates a file and can compare it with your current workspace. It does not import, replay offline changes, overwrite records or modify your Neon database. A future restore operation must resolve identity mapping and references, then require your explicit confirmation before writing anything.</p>
+          <b style={{fontSize:13,color:"#f0d09b"}}>Recovery safety rules</b>
+          <p style={{fontSize:12,color:"#c9bda7",lineHeight:1.7,marginBottom:0}}>Recovery is append-only. Existing records are never replaced or deleted. The server uses a time-limited confirmation tied to this exact backup and workspace, maps members by email, and commits all supported records in one transaction. Billing history, subscription details, past activity, invitations, user accounts and pending offline changes are excluded.</p>
         </section>
+        {restoreResult && <section role="status" aria-live="polite" style={{marginTop:18,padding:20,border:"1px solid #3b7952",borderRadius:14,background:"#111a15"}}>
+          <b style={{fontSize:13,color:"#a7e0b8"}}>Backup restore completed</b>
+          <p style={{fontSize:12,color:"#d4ddd7",lineHeight:1.6}}>{restoreResult.message}</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:8}}>
+            {Object.entries(restoreResult.inserted || {}).map(([key,count])=><div key={key} style={{padding:11,borderRadius:9,background:"#1b2420"}}><b style={{fontSize:19}}>{count}</b><div style={{fontSize:10,color:"#aab4b0",textTransform:"capitalize"}}>{key.replaceAll("_"," ")}</div></div>)}
+          </div>
+          <p style={{fontSize:11,color:"#aab4b0",lineHeight:1.6,marginBottom:0}}>Restore operation: {restoreResult.restore_id} · Refresh DailyManager to load the restored records.</p>
+        </section>}
       </div>
     </main>
   );
