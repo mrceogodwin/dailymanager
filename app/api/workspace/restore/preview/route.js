@@ -59,7 +59,7 @@ export async function POST(request) {
         existing_id_conflicts: checked.existingIdConflicts,
         duplicate_source_ids: checked.duplicateSourceIds,
         member_mapping: checked.memberMapping,
-        tasks_with_unmapped_assignees: checked.unmappedAssigneeIds.length,
+        tasks_with_unmapped_assignees: checked.tasksWithUnmappedAssignees,
         reference_problem_count: checked.referenceProblems.length,
         reference_problems: checked.referenceProblems,
         pending_offline_changes: checked.pendingOfflineChanges,
