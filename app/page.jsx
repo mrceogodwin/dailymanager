@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readLatestWorkspaceSnapshot, readWorkspaceSnapshot, saveWorkspaceSnapshot, clearUserDeviceData, enqueueOfflineMutation, listOfflineMutations, removeOfflineMutation, remapOfflineRecordId, updateOfflineMutation } from "../lib/offline-store";
+import { buildWorkspaceReport, createWorkspaceReportCsv } from "../lib/workspace-report.mjs";
 import {
   Activity, RefreshCw, ArrowLeft, ArrowRight, Bell, Download, CalendarDays, Check, ChevronDown, CircleHelp, Menu, Sun, Moon,
   FileText, FolderKanban, LayoutDashboard, ListTodo, LogOut, Plus, Search,
@@ -1491,20 +1492,18 @@ export default function Home() {
                 <label>Project<select value={reportProject} onChange={event=>setReportProject(event.target.value)}><option value="all">All projects</option>{projects.map(project=><option key={project.id} value={String(project.id)}>{project.name}</option>)}</select></label>
               </div>
               {(() => {
-                const filtered = tasks.filter(task => (reportStatus==="all" || task.status===reportStatus) && (reportPriority==="all" || task.priority===reportPriority) && (reportProject==="all" || String(task.project_id||"")===reportProject));
-                const groupLabel = task => {
-                  if(reportGroupBy==="project") return projects.find(project=>String(project.id)===String(task.project_id))?.name || "No project";
-                  if(reportGroupBy==="assignee") return task.assigned_to_name || task.assignee_name || task.assigned_to || "Unassigned";
-                  if(reportGroupBy==="priority") return (task.priority||"medium").replace(/^./,letter=>letter.toUpperCase());
-                  return task.status==="todo"?"Open":(task.status||"todo").replace(/_/g," ").replace(/^./,letter=>letter.toUpperCase());
-                };
-                const groups = Object.entries(filtered.reduce((acc,task)=>{const key=groupLabel(task);if(!acc[key])acc[key]={total:0,completed:0,open:0,overdue:0};acc[key].total++;if(task.status==="done")acc[key].completed++;else if(task.status!=="cancelled")acc[key].open++;if(task.status!=="done"&&task.status!=="cancelled"&&task.due_at&&new Date(task.due_at)<new Date())acc[key].overdue++;return acc;},{})).sort((a,b)=>b[1].total-a[1].total);
-                const completedCount=filtered.filter(task=>task.status==="done").length;
-                const overdueCount=filtered.filter(task=>task.status!=="done"&&task.status!=="cancelled"&&task.due_at&&new Date(task.due_at)<new Date()).length;
+                const { filtered, groups, completedCount, overdueCount } = buildWorkspaceReport({
+                  tasks,
+                  projects,
+                  groupBy: reportGroupBy,
+                  status: reportStatus,
+                  priority: reportPriority,
+                  projectId: reportProject,
+                });
                 return <>
                   <div className="stats-grid" style={{marginTop:18}}><article className="stat-card"><p>Matching tasks</p><div className="stat-number">{filtered.length}</div></article><article className="stat-card"><p>Completed</p><div className="stat-number">{completedCount}</div></article><article className="stat-card"><p>Completion rate</p><div className="stat-number">{filtered.length?Math.round(completedCount/filtered.length*100):0}%</div></article><article className="stat-card"><p>Overdue</p><div className="stat-number">{overdueCount}</div></article></div>
                   <div className="panel-heading" style={{marginTop:24}}><div><h3>Report breakdown</h3><p>{groups.length} groups · calculated from live workspace tasks</p></div></div>
-                  <div style={{display:"flex",justifyContent:"flex-end",margin:"0 0 10px"}}><button type="button" className="project-view-tasks" onClick={()=>{const rows=[["Task","Status","Priority","Project","Assignee","Due date"],...filtered.map(task=>[task.title,task.status,task.priority,projects.find(project=>String(project.id)===String(task.project_id))?.name||"No project",task.assigned_to_name||task.assignee_name||task.assigned_to||"Unassigned",task.due_at||""])];const csv=rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="dailymanager-workspace-report.csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}}><Download size={14}/> Export CSV</button></div>
+                  <div style={{display:"flex",justifyContent:"flex-end",margin:"0 0 10px"}}><button type="button" className="project-view-tasks" onClick={()=>{const csv=createWorkspaceReportCsv(filtered,projects);const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="dailymanager-workspace-report.csv";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}}><Download size={14}/> Export CSV</button></div>
                   <div style={{overflowX:"auto"}}><table className="data-table" style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}> {reportGroupBy[0].toUpperCase()+reportGroupBy.slice(1)}</th><th style={{padding:10}}>Tasks</th><th style={{padding:10}}>Completed</th><th style={{padding:10}}>Open</th><th style={{padding:10}}>Overdue</th></tr></thead><tbody>{groups.map(([label,values])=><tr key={label}><td style={{padding:10}}>{label}</td><td style={{padding:10}}>{values.total}</td><td style={{padding:10}}>{values.completed}</td><td style={{padding:10}}>{values.open}</td><td style={{padding:10}}>{values.overdue}</td></tr>)}</tbody></table></div>
                   {!filtered.length&&<p className="empty-state">No tasks match these filters. Try widening your report filters.</p>}
                   <div className="feature-roadmap-note"><span className="task-status">Live report · read only</span><p>This report uses current task records only. Historical trend forecasting and saved report templates are separate follow-up work.</p></div>
