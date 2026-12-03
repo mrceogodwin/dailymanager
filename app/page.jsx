@@ -1634,7 +1634,7 @@ export default function Home() {
 
 
   return (
-    <main className="app-shell" data-theme={theme} style={{ minHeight: "100vh" }}>
+    <main className="app-shell dm-premium-dashboard" data-theme={theme} style={{ minHeight: "100vh" }}>
       {mobileMenuOpen && <button className="mobile-menu-backdrop" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="workspace-sidebar" aria-label="Workspace navigation" className={`sidebar${mobileMenuOpen ? " mobile-menu-open" : ""}`}>
         <a className="brand" href="#" onClick={e => { e.preventDefault(); setActive("Overview"); setMobileMenuOpen(false); }}>
