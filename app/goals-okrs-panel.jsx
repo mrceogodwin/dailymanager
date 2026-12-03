@@ -158,13 +158,13 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
   const [addingKeyResultTo, setAddingKeyResultTo] = useState(null);
   const [progressDrafts, setProgressDrafts] = useState({});
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ preserveNotice = false } = {}) => {
     if (!workspaceId) { setGoals([]); setLoading(false); return; }
     setLoading(true);
     try {
       const data = await request("/api/workspace/goals", { method: "GET" });
       setGoals(Array.isArray(data.goals) ? data.goals : []);
-      setNotice("");
+      if (!preserveNotice) setNotice("");
     } catch (error) {
       setNotice(error.message || "Could not load goals.");
     } finally {
@@ -191,7 +191,7 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
       });
       setGoalEditor(null);
       setNotice(goalEditor?.id ? "Goal updated." : "Goal created.");
-      await refresh();
+      await refresh({ preserveNotice: true });
     } catch (error) {
       setNotice(error.message || "Could not save this goal.");
     } finally {
@@ -206,7 +206,7 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
       await request("/api/workspace/goals", { method: "POST", body: JSON.stringify({ kind: "goal_delete", id: goal.id }) });
       setNotice("Goal deleted.");
       if (expandedGoalId === goal.id) setExpandedGoalId(null);
-      await refresh();
+      await refresh({ preserveNotice: true });
     } catch (error) {
       setNotice(error.message || "Could not delete this goal.");
     } finally {
@@ -223,7 +223,7 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
       });
       setAddingKeyResultTo(null);
       setNotice("Key result added.");
-      await refresh();
+      await refresh({ preserveNotice: true });
     } catch (error) {
       setNotice(error.message || "Could not add this key result.");
     } finally {
@@ -242,7 +242,7 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
       });
       setNotice("Key result progress updated.");
       setProgressDrafts((current) => { const next = { ...current }; delete next[item.id]; return next; });
-      await refresh();
+      await refresh({ preserveNotice: true });
     } catch (error) {
       setNotice(error.message || "Could not update key result progress.");
     } finally {
@@ -256,7 +256,7 @@ export default function GoalsOkrsPanel({ workspaceId, members = [], currentUserI
     try {
       await request("/api/workspace/goals", { method: "POST", body: JSON.stringify({ kind: "key_result_delete", id: item.id }) });
       setNotice("Key result deleted.");
-      await refresh();
+      await refresh({ preserveNotice: true });
     } catch (error) {
       setNotice(error.message || "Could not delete this key result.");
     } finally {
