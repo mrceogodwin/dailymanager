@@ -167,12 +167,10 @@ export default function Home() {
   function setActive(nextFeature) {
     const next = typeof nextFeature === "function" ? nextFeature(active) : nextFeature;
     if (!next || next === active) return;
-    setFeatureHistory(current => {
-      const nextHistory = current.slice(0, featureHistoryIndex + 1);
-      nextHistory.push(next);
-      setFeatureHistoryIndex(nextHistory.length - 1);
-      return nextHistory;
-    });
+    const nextHistory = featureHistory.slice(0, featureHistoryIndex + 1);
+    nextHistory.push(next);
+    setFeatureHistory(nextHistory);
+    setFeatureHistoryIndex(nextHistory.length - 1);
     setActiveRaw(next);
   }
 
