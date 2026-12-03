@@ -1577,3 +1577,265 @@
   .landing .mock-nav-button,
   .landing .mock-project-track i { transition: none !important; }
 }
+
+
+/* Second-stage interactions: task board, project inspector and day agenda. */
+.landing .mock-main {
+  animation: dm-tour-enter .28s cubic-bezier(.2,.7,.25,1) both;
+}
+@keyframes dm-tour-enter {
+  from { opacity: .45; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mock-board-toolbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 7px;
+}
+.mock-board-toolbar>b { color: #292a2b; font-size: 8px; }
+.mock-board-toolbar>span { color: #88847e; font-size: 6px; text-align: right; }
+.landing .mock-board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+}
+.mock-board-column {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #e9e4dc;
+  border-radius: 8px;
+  background: #f8f7f3;
+}
+.mock-board-column-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+  padding: 0 1px 6px;
+  color: #464547;
+}
+.mock-board-column-head>b { flex: 1; font-size: 6.5px; white-space: nowrap; }
+.mock-board-column-head>em {
+  min-width: 13px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  background: #eee9e2;
+  color: #77736e;
+  font-size: 6px;
+  font-style: normal;
+  text-align: center;
+}
+.mock-board-status-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: #d99a5d;
+}
+.mock-board-status-dot.doing { background: #7797c9; }
+.mock-board-status-dot.done { background: #69a77a; }
+.mock-board-cards { display: grid; gap: 5px; }
+.landing .mock-board-task {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+  padding: 7px 6px;
+  border: 1px solid #e8e1d7;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  box-shadow: 0 2px 5px rgba(50,40,30,.035);
+  text-align: left;
+  cursor: pointer;
+  animation: dm-board-card-in .22s ease both;
+  transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.landing .mock-board-task:hover {
+  border-color: #e6a082;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 10px rgba(80,52,35,.09);
+}
+.landing .mock-board-task:focus-visible,
+.landing .mock-tour-project:focus-visible,
+.landing .mock-planner-day:focus-visible {
+  outline: 2px solid rgba(224,94,54,.55);
+  outline-offset: 2px;
+}
+@keyframes dm-board-card-in {
+  from { opacity: .5; transform: translateY(4px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mock-board-task-top,
+.mock-board-task-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.mock-board-task-top>small {
+  min-width: 0;
+  overflow: hidden;
+  color: #88847e;
+  font-size: 5.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mock-board-task>b {
+  color: #373638;
+  font-size: 6.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.priority-mark {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 2px;
+  background: #bfb8ae;
+}
+.priority-mark.priority-high { background: #e6784c; }
+.priority-mark.priority-medium { background: #d6a44f; }
+.priority-mark.priority-low { background: #80a98a; }
+.mock-board-task-bottom>em {
+  color: #a35a3d;
+  font-size: 5.5px;
+  font-style: normal;
+}
+.mock-board-task-bottom>small {
+  flex: 1;
+  color: #89847d;
+  font-size: 5.5px;
+  text-align: right;
+}
+.mock-board-task-bottom svg { color: #d9633c; }
+.mock-board-empty {
+  padding: 10px 2px;
+  color: #aaa39a;
+  font-size: 6px;
+  text-align: center;
+}
+.landing .mock-tour-project {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  border-top: 1px solid #eeeae4;
+  border-radius: 0;
+  padding: 9px 5px 7px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, padding .16s ease;
+}
+.landing .mock-tour-project:hover,
+.landing .mock-tour-project.selected {
+  border-color: #f0d8ca;
+  border-radius: 7px;
+  background: #fff8f3;
+}
+.landing .mock-tour-project.selected { padding-left: 8px; padding-right: 8px; }
+.mock-tour-project .mock-project-copy { display: flex; }
+.mock-project-detail {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid #eadfd3;
+  border-radius: 8px;
+  background: linear-gradient(140deg,#fffaf5,#fff);
+  animation: dm-board-card-in .22s ease both;
+}
+.mock-project-detail-head { display: grid; gap: 3px; }
+.mock-project-detail-head>span {
+  color: #ca603c;
+  font-size: 5.5px;
+  font-weight: 850;
+  letter-spacing: .8px;
+}
+.mock-project-detail-head>b { color: #2d2c2c; font-size: 8px; }
+.mock-project-detail>p {
+  margin: 0;
+  color: #77736e;
+  font-size: 6.5px;
+  line-height: 1.45;
+}
+.mock-project-detail-meta {
+  display: grid;
+  grid-template-columns: .8fr 1.35fr .8fr;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #eee8e0;
+}
+.mock-project-detail-meta>span { display: grid; gap: 3px; min-width: 0; }
+.mock-project-detail-meta small {
+  color: #999189;
+  font-size: 5px;
+  font-weight: 800;
+  letter-spacing: .4px;
+}
+.mock-project-detail-meta b {
+  color: #4a4743;
+  font-size: 6px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.mock-project-detail-progress {
+  display: flex;
+  justify-content: space-between;
+  color: #77736e;
+  font-size: 6px;
+}
+.mock-project-detail-progress>b { color: #c35634; }
+.landing .mock-planner-day {
+  color: #292a2b;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.landing .mock-planner-day:hover { transform: translateY(-2px); border-color: #e8b59b; }
+.landing .mock-planner-day.selected {
+  border-color: #e77b55;
+  background: #fff4ed;
+  box-shadow: 0 0 0 1px rgba(231,123,85,.09);
+}
+.mock-planner-agenda {
+  animation: dm-board-card-in .22s ease both;
+}
+.mock-agenda-title {
+  color: #343233;
+  font-size: 8px;
+  font-weight: 800;
+}
+.mock-agenda-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #b45a39;
+  font-size: 6.5px;
+}
+.mock-planner-agenda>p {
+  margin: 0;
+  color: #85817c;
+  font-size: 6.5px;
+}
+@media (max-width: 760px) {
+  .mock-board-column { padding: 5px 4px; }
+  .landing .mock-board-task { padding: 6px 5px; gap: 5px; }
+  .mock-board-task>b { font-size: 6px; }
+  .mock-board-toolbar>span { max-width: 55%; }
+  .mock-project-detail-meta { grid-template-columns: .8fr 1.25fr .8fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .mock-main,
+  .landing .mock-board-task,
+  .landing .mock-project-detail,
+  .landing .mock-planner-agenda { animation: none !important; }
+  .landing .mock-board-task,
+  .landing .mock-tour-project,
+  .landing .mock-planner-day { transition: none !important; }
+}
