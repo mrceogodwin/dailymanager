@@ -1361,7 +1361,7 @@ export default function Home() {
                 ))}
                 <div className="mock-sidebar-bottom"><span className="mock-avatar">DM</span><span><b>DailyManager</b><small>Sample workspace</small></span></div>
               </aside>
-              <div className={`mock-main mock-main-${heroPreviewTab.toLowerCase()}`} aria-live="polite">
+              <div key={heroPreviewTab} className={`mock-main mock-main-${heroPreviewTab.toLowerCase()}`} aria-live="polite">
                 <div className="mock-greeting">
                   <div>
                     <small>{heroPreviewTab === "Overview" ? "A CLEARER WAY TO WORK" : `EXPLORE / ${heroPreviewTab.toUpperCase()}`}</small>
