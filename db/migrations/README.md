@@ -50,7 +50,7 @@ The current application still contains compatibility checks for older databases.
 
 ## Goals & OKRs
 
-18. Review and run \`011_workspace_goals_okrs.sql\` after confirming the database baseline includes the workspace and user tables.
-19. Verify \`workspace_goals\` and \`workspace_key_results\` exist, including the composite workspace/goal foreign key that prevents a key result from referencing a goal in another workspace.
+18. Review and run `011_workspace_goals_okrs.sql` after confirming the database baseline includes the workspace and user tables.
+19. Verify `workspace_goals` and `workspace_key_results` exist, including the composite workspace/goal foreign key that prevents a key result from referencing a goal in another workspace.
 20. The migration is additive. It does not rewrite task or project records, and it is not executed automatically by a public request handler.
 21. Deploy the application code only after the migration has been applied and verified in the intended database. CI runs the migration against its disposable test database; that does not apply it to production.
