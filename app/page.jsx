@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readLatestWorkspaceSnapshot, readWorkspaceSnapshot, saveWorkspaceSnapshot, clearUserDeviceData, enqueueOfflineMutation, listOfflineMutations, removeOfflineMutation, remapOfflineRecordId, updateOfflineMutation } from "../lib/offline-store";
 import {
-  Activity, RefreshCw, ArrowLeft, ArrowRight, Bell, CalendarDays, Check, ChevronDown, CircleHelp, Menu, Sun, Moon,
+  Activity, RefreshCw, ArrowLeft, ArrowRight, Bell, Download, CalendarDays, Check, ChevronDown, CircleHelp, Menu, Sun, Moon,
   FileText, FolderKanban, LayoutDashboard, ListTodo, LogOut, Plus, Search,
   Settings2, Sparkles, Target, X, Star, ChevronRight, Play, Clock, ShieldCheck, ChartNoAxesCombined, Users, Layers, Zap, CheckCircle2, ArrowUpRight, Pencil, Trash2,
   Inbox, BriefcaseBusiness, CalendarClock, BookOpenText, MessageSquareText, Workflow, BrainCircuit, Timer, ClipboardList, ContactRound, WalletCards, UserRoundCog, KanbanSquare, MonitorCog, Megaphone, TrendingUp, Headset, Files, PlugZap, Focus, Boxes
