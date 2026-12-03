@@ -93,7 +93,7 @@ const SECTION_GUIDES = {
   "Planner": ["Use the planner to organise work around dates and priorities.", "Add a task from a date when you want it scheduled immediately.", "Keep due dates current so upcoming workload stays useful."],
   "Calendar": ["Choose a day or move between months to review scheduled tasks.", "Select a date to focus the day's work or create a task for that date.", "Tasks without due dates remain unscheduled until you add one."],
   "Notes": ["Create a note for decisions, reference material or ideas.", "Open an existing note to edit its title and content.", "Use clear titles so notes are easier to find later."],
-  "Goals & OKRs": ["Use the available insights to review completion and progress trends.", "Treat these as a snapshot of recorded workspace activity; linked OKRs are not yet available."],
+  "Goals & OKRs": ["Create workspace goals with owners, statuses and target dates.", "Add measurable key results, then update their current values as work progresses.", "Review each goal’s overall progress, based on the average of its key results."],
   "Team performance": ["Review team workload and activity where member data is available.", "Invite teammates from Settings and assign tasks to make ownership visible."],
   "Activity": ["Review the workspace activity feed to see recent changes.", "Use task and project links to return to the work behind an activity item."],
   "Settings": ["Manage workspace details, members, invitations and available account options.", "Workspace owners can invite teammates and choose an appropriate role.", "Payment provider setup is restricted to the platform administration area; keep credentials private."],
@@ -1719,7 +1719,7 @@ export default function Home() {
             </div>;
           })()}
           {active==="Goals & OKRs" && <GoalsOkrsPanel workspaceId={workspace?.id} members={members} currentUserId={user?.id} />}
-          {TOOL_CATEGORIES.some(item => item.name === active) && <section className="panel">
+          {active !== "Goals & OKRs" && TOOL_CATEGORIES.some(item => item.name === active) && <section className="panel">
             {(() => {
               const moduleInfo = TOOL_CATEGORIES.find(item => item.name === active);
               const available = moduleInfo.status === "Available";
