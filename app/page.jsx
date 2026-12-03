@@ -223,6 +223,10 @@ export default function Home() {
   const [selectedTaskIds, setSelectedTaskIds] = useState([]);
   const [toolSearch, setToolSearch] = useState("");
   const [toolFilter, setToolFilter] = useState("All");
+  const [reportGroupBy, setReportGroupBy] = useState("project");
+  const [reportStatus, setReportStatus] = useState("all");
+  const [reportPriority, setReportPriority] = useState("all");
+  const [reportProject, setReportProject] = useState("all");
   const [selectedFeature, setSelectedFeature] = useState(null);
   const [draggingTaskId, setDraggingTaskId] = useState(null);
   const [dragOverStatus, setDragOverStatus] = useState("");
@@ -1479,10 +1483,33 @@ export default function Home() {
               <div className="feature-workflow-preview"><label>When this happens<select disabled defaultValue="task_due"><option value="task_due">A task reaches its due date</option><option>Task status changes</option><option>A request is submitted</option></select></label><span className="feature-flow-arrow"><ArrowRight size={18}/></span><label>Then do this<select disabled defaultValue="notify"><option value="notify">Notify the task owner</option><option>Create a follow-up task</option><option>Request approval</option></select></label></div>
               <div className="feature-roadmap-note"><span className="task-status">Design preview only</span><p>Automation execution, permissions, retry handling and run history are not implemented yet.</p></div>
             </> : selectedFeature.name.toLowerCase().includes("report") || selectedFeature.name.toLowerCase().includes("forecast") || selectedFeature.name.toLowerCase().includes("analytics") ? <>
-              <div className="feature-detail-card"><div className="feature-detail-icon"><ChartNoAxesCombined size={22}/></div><div><h3>Report configuration</h3><p>Choose the measures, reporting period and grouping for a future workspace report.</p></div></div>
-              <div className="feature-workflow-preview"><label>Measure<select disabled defaultValue="completion"><option value="completion">Task completion</option><option>Workload by owner</option><option>Project delivery</option></select></label><label>Date range<select disabled defaultValue="30"><option value="30">Last 30 days</option><option>This week</option><option>This quarter</option></select></label><label>Group by<select disabled defaultValue="project"><option value="project">Project</option><option>Assignee</option><option>Priority</option></select></label></div>
-              <div className="feature-roadmap-note"><span className="task-status">Design preview only</span><p>Custom report saving and historical trend calculations still need implementation.</p></div>
-            </> : selectedFeature.name.toLowerCase().includes("client") || selectedFeature.name.toLowerCase().includes("lead") || selectedFeature.name.toLowerCase().includes("deal") || selectedFeature.name.toLowerCase().includes("relationship") ? <>
+              <div className="feature-detail-card"><div className="feature-detail-icon"><ChartNoAxesCombined size={22}/></div><div><h3>Live workspace report</h3><p>Build a report from the tasks and projects currently saved in this workspace. Filters and grouping update the results immediately.</p></div></div>
+              <div className="feature-workflow-preview">
+                <label>Group results by<select value={reportGroupBy} onChange={event=>setReportGroupBy(event.target.value)}><option value="project">Project</option><option value="priority">Priority</option><option value="status">Status</option><option value="assignee">Assignee</option></select></label>
+                <label>Task status<select value={reportStatus} onChange={event=>setReportStatus(event.target.value)}><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="done">Completed</option><option value="cancelled">Cancelled</option></select></label>
+                <label>Priority<select value={reportPriority} onChange={event=>setReportPriority(event.target.value)}><option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+                <label>Project<select value={reportProject} onChange={event=>setReportProject(event.target.value)}><option value="all">All projects</option>{projects.map(project=><option key={project.id} value={String(project.id)}>{project.name}</option>)}</select></label>
+              </div>
+              {(() => {
+                const filtered = tasks.filter(task => (reportStatus==="all" || task.status===reportStatus) && (reportPriority==="all" || task.priority===reportPriority) && (reportProject==="all" || String(task.project_id||"")===reportProject));
+                const groupLabel = task => {
+                  if(reportGroupBy==="project") return projects.find(project=>String(project.id)===String(task.project_id))?.name || "No project";
+                  if(reportGroupBy==="assignee") return task.assigned_to_name || task.assignee_name || task.assigned_to || "Unassigned";
+                  if(reportGroupBy==="priority") return (task.priority||"medium").replace(/^./,letter=>letter.toUpperCase());
+                  return (task.status||"open").replace(/_/g," ").replace(/^./,letter=>letter.toUpperCase());
+                };
+                const groups = Object.entries(filtered.reduce((acc,task)=>{const key=groupLabel(task);if(!acc[key])acc[key]={total:0,completed:0,open:0,overdue:0};acc[key].total++;if(task.status==="done")acc[key].completed++;else if(task.status!=="cancelled")acc[key].open++;if(task.status!=="done"&&task.status!=="cancelled"&&task.due_at&&new Date(task.due_at)<new Date())acc[key].overdue++;return acc;},{})).sort((a,b)=>b[1].total-a[1].total);
+                const completedCount=filtered.filter(task=>task.status==="done").length;
+                const overdueCount=filtered.filter(task=>task.status!=="done"&&task.status!=="cancelled"&&task.due_at&&new Date(task.due_at)<new Date()).length;
+                return <>
+                  <div className="stats-grid" style={{marginTop:18}}><article className="stat-card"><p>Matching tasks</p><div className="stat-number">{filtered.length}</div></article><article className="stat-card"><p>Completed</p><div className="stat-number">{completedCount}</div></article><article className="stat-card"><p>Completion rate</p><div className="stat-number">{filtered.length?Math.round(completedCount/filtered.length*100):0}%</div></article><article className="stat-card"><p>Overdue</p><div className="stat-number">{overdueCount}</div></article></div>
+                  <div className="panel-heading" style={{marginTop:24}}><div><h3>Report breakdown</h3><p>{groups.length} groups · calculated from live workspace tasks</p></div></div>
+                  <div style={{overflowX:"auto"}}><table className="data-table" style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}> {reportGroupBy[0].toUpperCase()+reportGroupBy.slice(1)}</th><th style={{padding:10}}>Tasks</th><th style={{padding:10}}>Completed</th><th style={{padding:10}}>Open</th><th style={{padding:10}}>Overdue</th></tr></thead><tbody>{groups.map(([label,values])=><tr key={label}><td style={{padding:10}}>{label}</td><td style={{padding:10}}>{values.total}</td><td style={{padding:10}}>{values.completed}</td><td style={{padding:10}}>{values.open}</td><td style={{padding:10}}>{values.overdue}</td></tr>)}</tbody></table></div>
+                  {!filtered.length&&<p className="empty-state">No tasks match these filters. Try widening your report filters.</p>}
+                  <div className="feature-roadmap-note"><span className="task-status">Live report · read only</span><p>This report uses current task records only. Historical trend forecasting and saved report templates are separate follow-up work.</p></div>
+                </>;
+              })()}
+            </> || selectedFeature.name.toLowerCase().includes("lead") || selectedFeature.name.toLowerCase().includes("deal") || selectedFeature.name.toLowerCase().includes("relationship") ? <>
               <div className="feature-detail-card"><div className="feature-detail-icon"><ContactRound size={22}/></div><div><h3>Client relationship workspace</h3><p>A dedicated CRM workspace will organize contacts, deal stages, meetings and follow-up actions.</p></div></div>
               <div className="feature-workflow-preview"><label>Record type<select disabled defaultValue="lead"><option value="lead">Lead / prospect</option><option>Client account</option><option>Opportunity</option></select></label><label>Pipeline stage<select disabled defaultValue="new"><option value="new">New</option><option>Contacted</option><option>Qualified</option><option>Won / lost</option></select></label></div>
               <div className="feature-roadmap-note"><span className="task-status">Design preview only</span><p>CRM records, activity timelines, pipeline changes and access controls are not active yet.</p></div>
