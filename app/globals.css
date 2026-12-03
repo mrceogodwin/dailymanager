@@ -1428,3 +1428,152 @@
   .landing-links,
   .landing .landing-links { left: 13px; right: 13px; }
 }
+
+
+/* Interactive product tour inside the public homepage hero. */
+.landing .mock-nav-button {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  gap: 6px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.landing .mock-nav-button:hover {
+  background: #fff7f1;
+  color: #a94c30;
+  transform: translateX(2px);
+}
+.landing .mock-nav-button:focus-visible {
+  outline: 2px solid rgba(224, 94, 54, .50);
+  outline-offset: 2px;
+}
+.landing .mock-nav-button.active {
+  color: #b74b2e;
+  background: #fff0e8;
+  border-color: #f4d7c8;
+}
+.mock-nav-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  flex: 0 0 12px;
+  font-size: 10px;
+}
+.landing .mock-tour-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 15px;
+}
+.landing .mock-tour-stats>div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 8px;
+  border: 1px solid #e9e4dc;
+  border-radius: 8px;
+  background: #fff;
+}
+.landing .mock-tour-stats small {
+  color: #8b8580;
+  font-size: 6px;
+  font-weight: 850;
+  letter-spacing: .55px;
+  white-space: nowrap;
+}
+.landing .mock-tour-stats b {
+  color: #292a2b;
+  font: 800 20px Manrope, sans-serif;
+  line-height: 1;
+}
+.landing .mock-tour-card { margin-top: 10px; }
+.landing .mock-tour-card .mock-card-head { margin-bottom: 5px; }
+.landing .mock-task .task-dot {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  border-radius: 3px;
+  background: #d5d0c8;
+}
+.landing .mock-task .task-dot-orange { background: #e7774c; }
+.landing .mock-task .task-dot-green { background: #65a67a; }
+.landing .mock-task .task-dot-purple { background: #9a83c9; }
+.landing .mock-tour-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  color: #77736e;
+  font-size: 7px;
+}
+.landing .mock-tour-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.landing .mock-tour-foot svg { color: #d9633c; }
+.landing .mock-projects-card { padding: 10px 11px; }
+.mock-tour-project { padding: 11px 0 8px; border-top: 1px solid #eeeae4; }
+.mock-project-copy { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mock-project-copy>span { display: grid; gap: 3px; min-width: 0; }
+.mock-project-copy b { color: #373638; font-size: 8px; }
+.mock-project-copy small { color: #888581; font-size: 7px; }
+.mock-project-copy strong { color: #b65031; font-size: 8px; }
+.mock-project-track { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 8px; background: #f0ece6; }
+.mock-project-track i { display: block; height: 100%; border-radius: inherit; transition: width .35s ease; }
+.mock-project-track .project-progress-orange { background: linear-gradient(90deg,#ed9a70,#df6038); }
+.mock-project-track .project-progress-green { background: linear-gradient(90deg,#9bcba7,#4a9767); }
+.mock-project-track .project-progress-purple { background: linear-gradient(90deg,#c0a9df,#8d73bd); }
+.mock-planner-heading { display: flex; align-items: center; justify-content: space-between; margin: 17px 0 10px; color: #292a2b; font-size: 9px; }
+.mock-planner-heading span { color: #85817c; font-size: 7px; }
+.landing .mock-planner-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.mock-planner-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  padding: 9px 3px 7px;
+  border: 1px solid #e9e4dc;
+  border-radius: 8px;
+  background: #fff;
+}
+.mock-planner-day>small { color: #85817c; font-size: 6px; font-weight: 850; }
+.mock-planner-day>b { color: #292a2b; font: 800 15px Manrope,sans-serif; }
+.planner-event {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 5px 2px;
+  border-radius: 4px;
+  font-size: 6px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planner-event-orange { color: #a94b2e; background: #fff0e8; }
+.planner-event-green { color: #397b50; background: #eaf5ed; }
+.planner-event-purple { color: #665087; background: #f1ebf8; }
+.landing .mock-next-up { margin-top: 12px; padding: 9px 10px; }
+.landing .mock-main-tasks .mock-tour-stats,
+.landing .mock-main-projects .mock-tour-stats { margin-top: 16px; }
+.landing .mock-main-planner .mock-tour-foot { margin-top: 12px; }
+@media (max-width: 760px) {
+  .landing .mock-nav-button { min-height: 31px; }
+  .landing .mock-tour-stats { gap: 5px; }
+  .landing .mock-tour-stats>div { padding: 8px 6px; }
+  .mock-project-copy b { font-size: 7px; }
+  .mock-planner-day { padding-left: 2px; padding-right: 2px; }
+  .planner-event { font-size: 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .mock-nav-button,
+  .landing .mock-project-track i { transition: none !important; }
+}
