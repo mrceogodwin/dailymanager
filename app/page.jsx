@@ -189,6 +189,14 @@ export default function Home() {
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [heroHeadline, setHeroHeadline] = useState("real progress.");
   const [heroPreviewTab, setHeroPreviewTab] = useState("Overview");
+  const [previewTaskItems, setPreviewTaskItems] = useState([
+    { id: "roadmap", title: "Review product roadmap", project: "Product studio", priority: "High", due: "Today", status: "To do" },
+    { id: "launch", title: "Prepare launch content", project: "Marketing", priority: "Medium", due: "Today", status: "In progress" },
+    { id: "update", title: "Send project update", project: "Operations", priority: "Medium", due: "Tomorrow", status: "Done" },
+    { id: "feedback", title: "Gather client feedback", project: "Client portal", priority: "Low", due: "Friday", status: "To do" },
+  ]);
+  const [previewSelectedProject, setPreviewSelectedProject] = useState("website");
+  const [previewPlannerDay, setPreviewPlannerDay] = useState("TUE");
   const [landingMenuOpen, setLandingMenuOpen] = useState(false);
   const [taskFilter, setTaskFilter] = useState("all");
   const [taskSort, setTaskSort] = useState("due");
@@ -1374,18 +1382,43 @@ export default function Home() {
                 {heroPreviewTab === "Tasks" && (
                   <>
                     <div className="mock-tour-stats">
-                      <div><small>OPEN</small><b>08</b></div>
-                      <div><small>DUE TODAY</small><b>03</b></div>
-                      <div><small>HIGH PRIORITY</small><b>02</b></div>
+                      <div><small>OPEN</small><b>{previewTaskItems.filter(task => task.status !== "Done").length.toString().padStart(2,"0")}</b></div>
+                      <div><small>DUE TODAY</small><b>{previewTaskItems.filter(task => task.due === "Today" && task.status !== "Done").length.toString().padStart(2,"0")}</b></div>
+                      <div><small>COMPLETED</small><b>{previewTaskItems.filter(task => task.status === "Done").length.toString().padStart(2,"0")}</b></div>
                     </div>
-                    <div className="mock-card mock-tour-card">
-                      <div className="mock-card-head"><b>Priority queue</b><small>All tasks</small></div>
-                      <div className="mock-task"><i className="task-dot task-dot-orange"/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div>
-                      <div className="mock-task"><i className="task-dot task-dot-green"/> <span><b>Prepare launch content</b><small>Marketing · In progress</small></span><em>Today</em></div>
-                      <div className="mock-task"><i className="task-dot task-dot-purple"/> <span><b>Send project update</b><small>Operations · Medium priority</small></span><em>Tomorrow</em></div>
-                      <div className="mock-task"><i className="task-dot"/> <span><b>Gather client feedback</b><small>Client portal · To do</small></span><em>Fri</em></div>
+                    <div className="mock-board-toolbar"><b>Team task board</b><span>Sample data · Tap a card to move it</span></div>
+                    <div className="mock-board-grid">
+                      {["To do", "In progress", "Done"].map(status => (
+                        <div className="mock-board-column" key={status}>
+                          <div className="mock-board-column-head">
+                            <span className={"mock-board-status-dot " + (status === "To do" ? "todo" : status === "In progress" ? "doing" : "done")}/>
+                            <b>{status}</b>
+                            <em>{previewTaskItems.filter(task => task.status === status).length}</em>
+                          </div>
+                          <div className="mock-board-cards">
+                            {previewTaskItems.filter(task => task.status === status).map(task => {
+                              const order = ["To do", "In progress", "Done"];
+                              const nextStatus = order[(order.indexOf(task.status) + 1) % order.length];
+                              return (
+                                <button
+                                  type="button"
+                                  key={task.id}
+                                  className="mock-board-task"
+                                  aria-label={`Move ${task.title} to ${nextStatus}`}
+                                  onClick={() => setPreviewTaskItems(items => items.map(item => item.id === task.id ? { ...item, status: nextStatus } : item))}
+                                >
+                                  <span className="mock-board-task-top"><small>{task.project}</small><i className={"priority-mark priority-" + task.priority.toLowerCase()}/></span>
+                                  <b>{task.title}</b>
+                                  <span className="mock-board-task-bottom"><em>{task.priority}</em><small>{task.due}</small><ArrowRight size={10}/></span>
+                                </button>
+                              );
+                            })}
+                            {previewTaskItems.every(task => task.status !== status) && <div className="mock-board-empty">Nothing here yet</div>}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="mock-tour-foot"><span><CheckCircle2 size={12}/> Clear owners</span><span><Target size={12}/> Visible priorities</span></div>
+                    <div className="mock-tour-foot"><span><CheckCircle2 size={12}/> Move cards between stages</span><span><Target size={12}/> Counts update instantly</span></div>
                   </>
                 )}
 
@@ -1397,23 +1430,86 @@ export default function Home() {
                       <div><small>NEEDS FOCUS</small><b>01</b></div>
                     </div>
                     <div className="mock-card mock-tour-card mock-projects-card">
-                      <div className="mock-card-head"><b>Project portfolio</b><small>Progress overview</small></div>
+                      <div className="mock-card-head"><b>Project portfolio</b><small>Select a project</small></div>
                       {[
-                        {name:"Website refresh",group:"Product · 8 tasks",value:72,color:"orange"},
-                        {name:"Launch campaign",group:"Marketing · 5 tasks",value:48,color:"green"},
-                        {name:"Client portal",group:"Operations · 12 tasks",value:31,color:"purple"},
+                        {id:"website",name:"Website refresh",group:"Product · 8 tasks",value:72,color:"orange",lead:"Product team",milestone:"Polish the new homepage",due:"This week",summary:"The core pages are in place. The next milestone is refining the experience before launch."},
+                        {id:"campaign",name:"Launch campaign",group:"Marketing · 5 tasks",value:48,color:"green",lead:"Marketing team",milestone:"Approve launch creatives",due:"Next week",summary:"Campaign planning is underway. Creative approval is the next step before scheduling."},
+                        {id:"portal",name:"Client portal",group:"Operations · 12 tasks",value:31,color:"purple",lead:"Operations team",milestone:"Complete client review",due:"In two weeks",summary:"The portal is taking shape. A focused client review will help confirm the remaining work."},
                       ].map(project=>(
-                        <div className="mock-tour-project" key={project.name}>
-                          <div className="mock-project-copy"><span><b>{project.name}</b><small>{project.group}</small></span><strong>{project.value}%</strong></div>
-                          <div className="mock-project-track"><i className={`project-progress-${project.color}`} style={{width:project.value+"%"}}/></div>
-                        </div>
+                        <button
+                          type="button"
+                          key={project.id}
+                          className={`mock-tour-project ${previewSelectedProject === project.id ? "selected" : ""}`}
+                          onClick={()=>setPreviewSelectedProject(project.id)}
+                          aria-pressed={previewSelectedProject === project.id}
+                        >
+                          <span className="mock-project-copy"><span><b>{project.name}</b><small>{project.group}</small></span><strong>{project.value}%</strong></span>
+                          <span className="mock-project-track"><i className={`project-progress-${project.color}`} style={{width:project.value+"%"}}/></span>
+                        </button>
                       ))}
                     </div>
-                    <div className="mock-tour-foot"><span><Layers size={12}/> Work grouped by outcome</span><span><TrendingUp size={12}/> Progress at a glance</span></div>
+                    {[
+                      {id:"website",name:"Website refresh",lead:"Product team",milestone:"Polish the new homepage",due:"This week",summary:"The core pages are in place. The next milestone is refining the experience before launch.",value:72},
+                      {id:"campaign",name:"Launch campaign",lead:"Marketing team",milestone:"Approve launch creatives",due:"Next week",summary:"Campaign planning is underway. Creative approval is the next step before scheduling.",value:48},
+                      {id:"portal",name:"Client portal",lead:"Operations team",milestone:"Complete client review",due:"In two weeks",summary:"The portal is taking shape. A focused client review will help confirm the remaining work.",value:31},
+                    ].filter(project=>project.id===previewSelectedProject).map(project=>(
+                      <div className="mock-project-detail" key={project.id}>
+                        <div className="mock-project-detail-head"><span>SELECTED PROJECT</span><b>{project.name}</b></div>
+                        <p>{project.summary}</p>
+                        <div className="mock-project-detail-meta"><span><small>OWNER</small><b>{project.lead}</b></span><span><small>NEXT MILESTONE</small><b>{project.milestone}</b></span><span><small>TARGET</small><b>{project.due}</b></span></div>
+                        <div className="mock-project-detail-progress"><span>Overall progress</span><b>{project.value}%</b></div>
+                      </div>
+                    ))}
+                    <div className="mock-tour-foot"><span><Layers size={12}/> Choose a project to inspect</span><span><TrendingUp size={12}/> Progress and milestones</span></div>
                   </>
                 )}
 
                 {heroPreviewTab === "Planner" && (
+                  <>
+                    <div className="mock-planner-heading"><b>This week</b><span>Choose a day to see its agenda</span></div>
+                    <div className="mock-planner-grid">
+                      {[
+                        {day:"MON",date:"12",task:"Roadmap",tone:"orange"},
+                        {day:"TUE",date:"13",task:"Content",tone:"green"},
+                        {day:"WED",date:"14",task:"Review",tone:"purple"},
+                        {day:"THU",date:"15",task:"Planning",tone:"orange"},
+                        {day:"FRI",date:"16",task:"Handoff",tone:"green"},
+                      ].map(day=>(
+                        <button
+                          type="button"
+                          className={`mock-planner-day ${previewPlannerDay === day.day ? "selected" : ""}`}
+                          key={day.day}
+                          onClick={()=>setPreviewPlannerDay(day.day)}
+                          aria-pressed={previewPlannerDay === day.day}
+                        >
+                          <small>{day.day}</small><b>{day.date}</b>
+                          <span className={`planner-event planner-event-${day.tone}`}>{day.task}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {[
+                      {day:"MON",title:"Map the next release",project:"Product studio",time:"09:30",duration:"60 min",note:"Shape the next product milestone."},
+                      {day:"TUE",title:"Review product roadmap",project:"Product studio",time:"10:30",duration:"45 min",note:"Focus time for the roadmap review."},
+                      {day:"WED",title:"Approve launch assets",project:"Marketing",time:"11:00",duration:"30 min",note:"Review the final campaign creative."},
+                      {day:"THU",title:"Plan the next sprint",project:"Operations",time:"13:00",duration:"60 min",note:"Set priorities for the next work cycle."},
+                      {day:"FRI",title:"Share weekly progress",project:"Team",time:"15:00",duration:"30 min",note:"Wrap up the week and share outcomes."},
+                    ].filter(item=>item.day===previewPlannerDay).map(item=>(
+                      <div className="mock-card mock-next-up mock-planner-agenda" key={item.day}>
+                        <div className="mock-card-head"><b>Agenda · {item.day}</b><small>{item.time}</small></div>
+                        <div className="mock-agenda-title">{item.title}</div>
+                        <div className="mock-agenda-meta"><span>{item.project}</span><span>{item.duration}</span></div>
+                        <p>{item.note}</p>
+                      </div>
+                    ))}
+                    <div className="mock-tour-foot"><span><CalendarDays size={12}/> Select a day</span><span><Clock size={12}/> Agenda updates with it</span></div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+              </div>
+            </div>
+          </div>{heroPreviewTab === "Planner" && (
                   <>
                     <div className="mock-planner-heading"><b>This week</b><span>Monday – Friday</span></div>
                     <div className="mock-planner-grid">
