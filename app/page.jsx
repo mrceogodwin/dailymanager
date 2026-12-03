@@ -194,7 +194,8 @@ export default function Home() {
   const [commentDraft, setCommentDraft] = useState("");
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [testimonialIndex, setTestimonialIndex] = useState(0);\n  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [heroHeadline, setHeroHeadline] = useState("real progress.");
   const [heroPreviewTab, setHeroPreviewTab] = useState("Overview");
   const [previewTaskItems, setPreviewTaskItems] = useState([
