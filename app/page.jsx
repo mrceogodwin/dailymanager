@@ -1486,7 +1486,7 @@ export default function Home() {
               <div className="feature-detail-card"><div className="feature-detail-icon"><ChartNoAxesCombined size={22}/></div><div><h3>Live workspace report</h3><p>Build a report from the tasks and projects currently saved in this workspace. Filters and grouping update the results immediately.</p></div></div>
               <div className="feature-workflow-preview">
                 <label>Group results by<select value={reportGroupBy} onChange={event=>setReportGroupBy(event.target.value)}><option value="project">Project</option><option value="priority">Priority</option><option value="status">Status</option><option value="assignee">Assignee</option></select></label>
-                <label>Task status<select value={reportStatus} onChange={event=>setReportStatus(event.target.value)}><option value="all">All statuses</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="done">Completed</option><option value="cancelled">Cancelled</option></select></label>
+                <label>Task status<select value={reportStatus} onChange={event=>setReportStatus(event.target.value)}><option value="all">All statuses</option><option value="todo">Open</option><option value="in_progress">In progress</option><option value="done">Completed</option><option value="cancelled">Cancelled</option></select></label>
                 <label>Priority<select value={reportPriority} onChange={event=>setReportPriority(event.target.value)}><option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
                 <label>Project<select value={reportProject} onChange={event=>setReportProject(event.target.value)}><option value="all">All projects</option>{projects.map(project=><option key={project.id} value={String(project.id)}>{project.name}</option>)}</select></label>
               </div>
@@ -1496,7 +1496,7 @@ export default function Home() {
                   if(reportGroupBy==="project") return projects.find(project=>String(project.id)===String(task.project_id))?.name || "No project";
                   if(reportGroupBy==="assignee") return task.assigned_to_name || task.assignee_name || task.assigned_to || "Unassigned";
                   if(reportGroupBy==="priority") return (task.priority||"medium").replace(/^./,letter=>letter.toUpperCase());
-                  return (task.status||"open").replace(/_/g," ").replace(/^./,letter=>letter.toUpperCase());
+                  return task.status==="todo"?"Open":(task.status||"todo").replace(/_/g," ").replace(/^./,letter=>letter.toUpperCase());
                 };
                 const groups = Object.entries(filtered.reduce((acc,task)=>{const key=groupLabel(task);if(!acc[key])acc[key]={total:0,completed:0,open:0,overdue:0};acc[key].total++;if(task.status==="done")acc[key].completed++;else if(task.status!=="cancelled")acc[key].open++;if(task.status!=="done"&&task.status!=="cancelled"&&task.due_at&&new Date(task.due_at)<new Date())acc[key].overdue++;return acc;},{})).sort((a,b)=>b[1].total-a[1].total);
                 const completedCount=filtered.filter(task=>task.status==="done").length;
