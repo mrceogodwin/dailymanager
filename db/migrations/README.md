@@ -47,3 +47,10 @@ The current application still contains compatibility checks for older databases.
 15. The forgot-password, reset-password, and email-verification endpoints depend on these schema objects. Until migration 010 is applied, those account-security flows are not ready for production use.
 16. Configure and verify `RESEND_API_KEY`, `DAILYMANAGER_FROM_EMAIL`, and `DAILYMANAGER_APP_URL` in the intended Vercel environment before testing email delivery. Use an HTTPS application URL and a sender identity verified with Resend.
 17. Do not apply migration 010 from a public request handler or assume that a successful Vercel build means the database migration or email provider is configured.
+
+## Goals & OKRs
+
+18. Review and run `011_workspace_goals_okrs.sql` after confirming the database baseline includes the workspace and user tables.
+19. Verify `workspace_goals` and `workspace_key_results` exist, including the composite workspace/goal foreign key that prevents a key result from referencing a goal in another workspace.
+20. The migration is additive. It does not rewrite task or project records, and it is not executed automatically by a public request handler.
+21. Deploy the application code only after the migration has been applied and verified in the intended database. CI runs the migration against its disposable test database; that does not apply it to production.

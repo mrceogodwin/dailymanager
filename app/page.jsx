@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readLatestWorkspaceSnapshot, readWorkspaceSnapshot, saveWorkspaceSnapshot, clearUserDeviceData, enqueueOfflineMutation, listOfflineMutations, removeOfflineMutation, remapOfflineRecordId, updateOfflineMutation } from "../lib/offline-store";
+import GoalsOkrsPanel from "./goals-okrs-panel";
 import {
   Activity, RefreshCw, ArrowRight, Bell, CalendarDays, Check, ChevronDown, CircleHelp, Menu, Sun, Moon,
   FileText, FolderKanban, LayoutDashboard, ListTodo, LogOut, Plus, Search,
@@ -19,7 +20,7 @@ const NAV = [
   { label: "Planner", icon: CalendarDays },
   { label: "Calendar", icon: CalendarDays },
   { label: "Notes", icon: FileText },
-  { label: "Goals & insights", icon: Target },
+  { label: "Goals & OKRs", icon: Target },
   { label: "Team performance", icon: Users },
   { label: "Activity", icon: Activity },
   { label: "Settings", icon: Settings2 },
@@ -61,7 +62,7 @@ const TOOL_CATEGORIES = [
   { name: "Chat & Collaboration", status: "Planned", detail: "Team conversations, mentions, and shared decisions." },
   { name: "Automation & Workflows", status: "Planned", detail: "Rules, triggers, approvals, and recurring workflows." },
   { name: "AI Work Assistant", status: "Planned", detail: "Summaries, planning assistance, and grounded suggestions." },
-  { name: "Goals & OKRs", status: "In progress", detail: "Current completion insights; linked goals and key results are planned." },
+  { name: "Goals & OKRs", status: "Available", detail: "Set workspace goals, assign owners, define measurable key results, and track progress." },
   { name: "Time & Capacity", status: "Planned", detail: "Time tracking, workload, capacity, and timesheets." },
   { name: "Reports & Analytics", status: "In progress", detail: "Current basic insights; custom reports and forecasting are planned." },
   { name: "Forms & Requests", status: "Planned", detail: "Intake forms, routing, and request queues." },
@@ -92,7 +93,7 @@ const SECTION_GUIDES = {
   "Planner": ["Use the planner to organise work around dates and priorities.", "Add a task from a date when you want it scheduled immediately.", "Keep due dates current so upcoming workload stays useful."],
   "Calendar": ["Choose a day or move between months to review scheduled tasks.", "Select a date to focus the day's work or create a task for that date.", "Tasks without due dates remain unscheduled until you add one."],
   "Notes": ["Create a note for decisions, reference material or ideas.", "Open an existing note to edit its title and content.", "Use clear titles so notes are easier to find later."],
-  "Goals & insights": ["Use the available insights to review completion and progress trends.", "Treat these as a snapshot of recorded workspace activity; linked OKRs are not yet available."],
+  "Goals & OKRs": ["Create workspace goals with owners, statuses and target dates.", "Add measurable key results, then update their current values as work progresses.", "Review each goal’s overall progress, based on the average of its key results."],
   "Team performance": ["Review team workload and activity where member data is available.", "Invite teammates from Settings and assign tasks to make ownership visible."],
   "Activity": ["Review the workspace activity feed to see recent changes.", "Use task and project links to return to the work behind an activity item."],
   "Settings": ["Manage workspace details, members, invitations and available account options.", "Workspace owners can invite teammates and choose an appropriate role.", "Payment provider setup is restricted to the platform administration area; keep credentials private."],
@@ -1717,8 +1718,8 @@ export default function Home() {
               </section>
             </div>;
           })()}
-          {active==="Goals & insights" && <><div className="stats-grid"><article className="stat-card"><div className="stat-top"><span className="stat-icon green"><Check size={18}/></span></div><p>Completion rate</p><div className="stat-number">{tasks.length?Math.round(completed/tasks.length*100):0}%</div></article><article className="stat-card"><div className="stat-top"><span className="stat-icon violet"><ListTodo size={18}/></span></div><p>Tasks completed</p><div className="stat-number">{completed}</div></article><article className="stat-card"><div className="stat-top"><span className="stat-icon orange"><FolderKanban size={18}/></span></div><p>Projects</p><div className="stat-number">{projects.length}</div></article><article className="stat-card"><div className="stat-top"><span className="stat-icon pink"><Activity size={18}/></span></div><p>High priority open</p><div className="stat-number">{highPriorityTasks}</div></article></div><section className="panel"><div className="panel-heading"><div><h2>Progress overview</h2><p>A snapshot of the work you've recorded in DailyManager.</p></div></div><div className="insight-progress-copy"><b>{completed} of {tasks.length} tasks completed</b><span>{tasks.length?Math.round(completed/tasks.length*100):0}% complete</span></div><div className="focus-progress"><span style={{width:`${tasks.length?completed/tasks.length*100:0}%`}}/></div><div className="insight-breakdown"><div><span>Still open</span><b>{openTasks}</b></div><div><span>Overdue</span><b>{overdueTasks.length}</b></div><div><span>Due today</span><b>{dueTodayTasks.length}</b></div><div><span>Notes captured</span><b>{notes.length}</b></div></div>{!tasks.length&&<p className="empty-state">Your insights will become more useful as you add and complete tasks.</p>}</section></>}
-          {TOOL_CATEGORIES.some(item => item.name === active) && <section className="panel">
+          {active==="Goals & OKRs" && <GoalsOkrsPanel workspaceId={workspace?.id} members={members} currentUserId={user?.id} />}
+          {active !== "Goals & OKRs" && TOOL_CATEGORIES.some(item => item.name === active) && <section className="panel">
             {(() => {
               const moduleInfo = TOOL_CATEGORIES.find(item => item.name === active);
               const available = moduleInfo.status === "Available";
@@ -1731,7 +1732,7 @@ export default function Home() {
 "Chat & Collaboration":[{name:"Team chat channels",detail:"Topic-based conversations connected to projects.",status:"Planned"},{name:"Mentions and replies",detail:"Notify teammates and keep threaded decisions together.",status:"Planned"},{name:"Decision log",detail:"Record decisions, owners, and follow-up actions.",status:"Planned"}],
 "Automation & Workflows":[{name:"Rule builder",detail:"Trigger-and-action rules for routine work.",status:"Planned"},{name:"Approval flows",detail:"Route requests to reviewers.",status:"Planned"},{name:"Workflow run history",detail:"Inspect automation errors and retries.",status:"Planned"}],
 "AI Work Assistant":[{name:"Task breakdown",detail:"Turn a task brief into suggested steps.",status:"Planned"},{name:"Notes summarizer",detail:"Summarize notes into decisions and actions.",status:"Planned"},{name:"Next-step suggestions",detail:"Suggest actions grounded in workspace context.",status:"Planned"}],
-"Goals & OKRs":[{name:"Progress insights",detail:"Review completion and workload signals.",status:"Available",open:()=>setActive("Goals & insights")},{name:"Goal tracker",detail:"Set goals with owners, targets, and deadlines.",status:"Planned"},{name:"Key results",detail:"Track measurable results against goals.",status:"Planned"}],
+"Goals & OKRs":[{name:"Progress insights",detail:"Review completion and workload signals.",status:"Available",open:()=>setActive("Goals & OKRs")},{name:"Goal tracker",detail:"Create goals, assign owners, set a timeframe and monitor progress.",status:"Available",open:()=>setActive("Goals & OKRs")},{name:"Key results",detail:"Set measurable targets and update their current values.",status:"Available",open:()=>setActive("Goals & OKRs")}],
 "Time & Capacity":[{name:"Time entries",detail:"Record time spent against tasks and projects.",status:"Planned"},{name:"Capacity planner",detail:"Compare workload with available hours.",status:"Planned"},{name:"Timesheet approvals",detail:"Submit and review weekly timesheets.",status:"Planned"}],
 "Reports & Analytics":[{name:"Custom report builder",detail:"Build reports from selected metrics, filters, and date ranges.",status:"Planned"},{name:"Trend forecasts",detail:"Compare throughput and delivery trends over time.",status:"Planned"}],
 "Forms & Requests":[{name:"Request form builder",detail:"Create structured internal request forms.",status:"Planned"},{name:"Request queue",detail:"Triage requests by urgency and owner.",status:"Planned"},{name:"Routing rules",detail:"Route submissions by request type.",status:"Planned"}],
