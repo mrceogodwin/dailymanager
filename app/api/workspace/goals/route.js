@@ -26,7 +26,7 @@ function readText(value, maxLength) {
 function readNumber(value) {
   if (value == null || (typeof value === "string" && !value.trim())) return null;
   const number = Number(value);
-  if (!Number.isFinite(number) || Math.abs(number) > 1000000000000) return null;
+  if (!Number.isFinite(number) || Math.abs(number) > 999999999999.99) return null;
   return number;
 }
 
