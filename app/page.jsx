@@ -188,6 +188,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [heroHeadline, setHeroHeadline] = useState("real progress.");
+  const [heroPreviewTab, setHeroPreviewTab] = useState("Overview");
   const [landingMenuOpen, setLandingMenuOpen] = useState(false);
   const [taskFilter, setTaskFilter] = useState("all");
   const [taskSort, setTaskSort] = useState("due");
@@ -1325,13 +1326,117 @@ export default function Home() {
         <div className="hero-visual" data-reveal="hero-visual" aria-label="Illustrative preview of the DailyManager workspace">
           <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/>
           <div className="product-window">
-            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ overview</b></span><span className="window-status"><i/> PRODUCT PREVIEW</span></div>
+            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ {heroPreviewTab.toLowerCase()}</b></span><span className="window-status"><i/> INTERACTIVE TOUR</span></div>
             <div className="window-body">
-              <aside className="mock-sidebar"><div className="mock-brand"><span className="landing-mark mini"><i/><i/><i/><i/></span><b>daily<span>manager</span></b></div><div className="mock-workspace">◈ &nbsp; My workspace <ChevronDown size={11}/></div><small>WORKSPACE</small><div className="mock-nav active">◫ &nbsp; Overview</div><div className="mock-nav">☷ &nbsp; My tasks <em>8</em></div><div className="mock-nav">▦ &nbsp; Projects</div><div className="mock-nav">▣ &nbsp; Planner</div><div className="mock-nav">▤ &nbsp; Notes</div><div className="mock-sidebar-bottom"><span className="mock-avatar">G</span><span><b>Godwin's space</b><small>Personal workspace</small></span></div></aside>
-              <div className="mock-main"><div className="mock-greeting"><div><small>TUESDAY, YOUR WAY</small><h3>Good morning, Godwin</h3><p>Here’s your space to make things happen.</p></div><span className="mock-date">Today ↗</span></div>
-                <div className="mock-focus"><div className="mock-focus-icon"><Sparkles size={17}/></div><div><small>YOUR DAILY FOCUS</small><b className="mock-typing-line">Make progress on what matters.</b><span>One clear next step changes everything.</span></div><div className="mock-focus-art"><i/><i/><i/><i/><i/></div></div>
-                <div className="mock-stat-grid"><div className="mock-stat"><small>Open tasks</small><b>08</b><span className="mock-orange">↗ Keep moving</span></div><div className="mock-stat"><small>Completed</small><b>24</b><span className="mock-green">+12% this week</span></div><div className="mock-stat"><small>Projects</small><b>04</b><span>Across your workspace</span></div></div>
-                <div className="mock-lower"><div className="mock-card"><div className="mock-card-head"><b>Focus queue</b><small>View all ↗</small></div><div className="mock-task"><i/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div><div className="mock-task"><i/> <span><b>Prepare launch content</b><small>Marketing · Medium priority</small></span><em>Tomorrow</em></div><div className="mock-task"><i/> <span><b>Send project update</b><small>Operations · Low priority</small></span><em>Friday</em></div></div><div className="mock-card mock-progress-card"><div className="mock-card-head"><b>Weekly momentum</b><span>↗</span></div><strong>76<span>%</span></strong><small>You're building a good rhythm.</small><div className="mock-chart">{[30,52,40,68,48,83,62,94,72,85,57,78].map((v,i)=><i key={i} style={{height:v+"%"}}/>)}</div><div className="mock-chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span></div></div></div>
+              <aside className="mock-sidebar" aria-label="Preview sections">
+                <div className="mock-brand"><span className="landing-mark mini"><i/><i/><i/><i/></span><b>daily<span>manager</span></b></div>
+                <div className="mock-workspace">◈ &nbsp; Sample workspace <ChevronDown size={11}/></div>
+                <small>EXPLORE</small>
+                {[
+                  { label: "Overview", glyph: "◫" },
+                  { label: "Tasks", glyph: "☷", count: "8" },
+                  { label: "Projects", glyph: "▦" },
+                  { label: "Planner", glyph: "▣" },
+                ].map((tab) => (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    className={`mock-nav mock-nav-button ${heroPreviewTab === tab.label ? "active" : ""}`}
+                    aria-pressed={heroPreviewTab === tab.label}
+                    aria-label={`Show ${tab.label} preview`}
+                    onClick={() => setHeroPreviewTab(tab.label)}
+                  >
+                    <span className="mock-nav-glyph" aria-hidden="true">{tab.glyph}</span>
+                    <span>{tab.label}</span>
+                    {tab.count && <em>{tab.count}</em>}
+                  </button>
+                ))}
+                <div className="mock-sidebar-bottom"><span className="mock-avatar">DM</span><span><b>DailyManager</b><small>Sample workspace</small></span></div>
+              </aside>
+              <div className={`mock-main mock-main-${heroPreviewTab.toLowerCase()}`} aria-live="polite">
+                <div className="mock-greeting">
+                  <div>
+                    <small>{heroPreviewTab === "Overview" ? "A CLEARER WAY TO WORK" : `EXPLORE / ${heroPreviewTab.toUpperCase()}`}</small>
+                    <h3>{heroPreviewTab === "Overview" ? "Your work, at a glance" : heroPreviewTab === "Tasks" ? "Keep every task moving." : heroPreviewTab === "Projects" ? "Build towards the bigger picture." : "Make room for the week ahead."}</h3>
+                    <p>{heroPreviewTab === "Overview" ? "See what needs your attention today." : heroPreviewTab === "Tasks" ? "Priorities, owners and next steps in view." : heroPreviewTab === "Projects" ? "Connect daily work to meaningful outcomes." : "Give important work a place on your calendar."}</p>
+                  </div>
+                  <span className="mock-date">Sample view</span>
+                </div>
+
+                {heroPreviewTab === "Overview" && (
+                  <>
+                    <div className="mock-focus"><div className="mock-focus-icon"><Sparkles size={17}/></div><div><small>YOUR DAILY FOCUS</small><b className="mock-typing-line">Make progress on what matters.</b><span>One clear next step changes everything.</span></div><div className="mock-focus-art"><i/><i/><i/><i/><i/></div></div>
+                    <div className="mock-stat-grid"><div className="mock-stat"><small>Open tasks</small><b>08</b><span className="mock-orange">↗ Keep moving</span></div><div className="mock-stat"><small>Completed</small><b>24</b><span className="mock-green">This week</span></div><div className="mock-stat"><small>Projects</small><b>04</b><span>In your workspace</span></div></div>
+                    <div className="mock-lower"><div className="mock-card"><div className="mock-card-head"><b>Focus queue</b><small>Next up</small></div><div className="mock-task"><i/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div><div className="mock-task"><i/> <span><b>Prepare launch content</b><small>Marketing · Medium priority</small></span><em>Tomorrow</em></div><div className="mock-task"><i/> <span><b>Send project update</b><small>Operations · Low priority</small></span><em>Friday</em></div></div><div className="mock-card mock-progress-card"><div className="mock-card-head"><b>Weekly momentum</b><span>↗</span></div><strong>76<span>%</span></strong><small>You're building a good rhythm.</small><div className="mock-chart">{[30,52,40,68,48,83,62,94,72,85,57,78].map((v,i)=><i key={i} style={{height:v+"%"}}/>)}</div><div className="mock-chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span></div></div></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Tasks" && (
+                  <>
+                    <div className="mock-tour-stats">
+                      <div><small>OPEN</small><b>08</b></div>
+                      <div><small>DUE TODAY</small><b>03</b></div>
+                      <div><small>HIGH PRIORITY</small><b>02</b></div>
+                    </div>
+                    <div className="mock-card mock-tour-card">
+                      <div className="mock-card-head"><b>Priority queue</b><small>All tasks</small></div>
+                      <div className="mock-task"><i className="task-dot task-dot-orange"/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div>
+                      <div className="mock-task"><i className="task-dot task-dot-green"/> <span><b>Prepare launch content</b><small>Marketing · In progress</small></span><em>Today</em></div>
+                      <div className="mock-task"><i className="task-dot task-dot-purple"/> <span><b>Send project update</b><small>Operations · Medium priority</small></span><em>Tomorrow</em></div>
+                      <div className="mock-task"><i className="task-dot"/> <span><b>Gather client feedback</b><small>Client portal · To do</small></span><em>Fri</em></div>
+                    </div>
+                    <div className="mock-tour-foot"><span><CheckCircle2 size={12}/> Clear owners</span><span><Target size={12}/> Visible priorities</span></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Projects" && (
+                  <>
+                    <div className="mock-tour-stats">
+                      <div><small>ACTIVE</small><b>04</b></div>
+                      <div><small>ON TRACK</small><b>03</b></div>
+                      <div><small>NEEDS FOCUS</small><b>01</b></div>
+                    </div>
+                    <div className="mock-card mock-tour-card mock-projects-card">
+                      <div className="mock-card-head"><b>Project portfolio</b><small>Progress overview</small></div>
+                      {[
+                        {name:"Website refresh",group:"Product · 8 tasks",value:72,color:"orange"},
+                        {name:"Launch campaign",group:"Marketing · 5 tasks",value:48,color:"green"},
+                        {name:"Client portal",group:"Operations · 12 tasks",value:31,color:"purple"},
+                      ].map(project=>(
+                        <div className="mock-tour-project" key={project.name}>
+                          <div className="mock-project-copy"><span><b>{project.name}</b><small>{project.group}</small></span><strong>{project.value}%</strong></div>
+                          <div className="mock-project-track"><i className={`project-progress-${project.color}`} style={{width:project.value+"%"}}/></div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mock-tour-foot"><span><Layers size={12}/> Work grouped by outcome</span><span><TrendingUp size={12}/> Progress at a glance</span></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Planner" && (
+                  <>
+                    <div className="mock-planner-heading"><b>This week</b><span>Monday – Friday</span></div>
+                    <div className="mock-planner-grid">
+                      {[
+                        {day:"MON",date:"12",task:"Roadmap",tone:"orange"},
+                        {day:"TUE",date:"13",task:"Content",tone:"green"},
+                        {day:"WED",date:"14",task:"Review",tone:"purple"},
+                        {day:"THU",date:"15",task:"Planning",tone:"orange"},
+                        {day:"FRI",date:"16",task:"Handoff",tone:"green"},
+                      ].map(day=>(
+                        <div className="mock-planner-day" key={day.day}>
+                          <small>{day.day}</small><b>{day.date}</b>
+                          <span className={`planner-event planner-event-${day.tone}`}>{day.task}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mock-card mock-next-up">
+                      <div className="mock-card-head"><b>Next up</b><small>Today · 10:30</small></div>
+                      <div className="mock-task"><i className="task-dot task-dot-orange"/> <span><b>Review product roadmap</b><small>Product studio · Focus time</small></span><em>45 min</em></div>
+                    </div>
+                    <div className="mock-tour-foot"><span><CalendarDays size={12}/> Plan your week</span><span><Clock size={12}/> Protect focus time</span></div>
+                  </>
+                )}
               </div>
             </div>
           </div>
