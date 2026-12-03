@@ -1507,9 +1507,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-              </div>
-            </div>
-          </div>          <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
+          <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
           <div className="floating-chip chip-bottom"><span className="chip-icon green"><ChartNoAxesCombined size={16}/></span><span><b>Momentum unlocked</b><small>Small steps add up</small></span><span className="chip-growth">+18%</span></div>
           <div className="hero-image-tile"><div className="image-tile-art"><span>YOUR WORKSPACE</span><b>Clear the noise.<br/>Keep the momentum.</b></div><small>ONE PLACE TO MOVE FORWARD <ArrowUpRight size={12}/></small></div>
         </div>
