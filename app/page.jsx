@@ -188,6 +188,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [heroHeadline, setHeroHeadline] = useState("real progress.");
+  const [landingMenuOpen, setLandingMenuOpen] = useState(false);
   const [taskFilter, setTaskFilter] = useState("all");
   const [taskSort, setTaskSort] = useState("due");
   const [taskTableStatusFilter, setTaskTableStatusFilter] = useState("all");
@@ -1300,8 +1301,17 @@ export default function Home() {
       <div className="landing-glow landing-glow-one"/><div className="landing-glow landing-glow-two"/>
       <header className="landing-nav" data-reveal="nav">
         <a className="landing-brand" href="#" onClick={e=>e.preventDefault()}><span className="landing-mark"><i/><i/><i/><i/></span><span>daily<span className="brand-accent">manager</span><small>MAKE SPACE FOR BIG THINGS</small></span></a>
-        <nav className="landing-links"><a href="#platform">Platform</a><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#plans">Plans</a></nav>
-        <div className="landing-nav-actions"><button className="landing-login" onClick={()=>{setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button><button className="landing-nav-cta" onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Start for free <ArrowUpRight size={15}/></button></div>
+        <nav id="landing-navigation" aria-label="Main navigation" className="landing-links" data-open={landingMenuOpen ? "true" : "false"}>
+          <a href="#platform" onClick={()=>setLandingMenuOpen(false)}>Platform</a>
+          <a href="#features" onClick={()=>setLandingMenuOpen(false)}>Features</a>
+          <a href="#workflow" onClick={()=>setLandingMenuOpen(false)}>How it works</a>
+          <a href="#plans" onClick={()=>setLandingMenuOpen(false)}>Plans</a>
+          <button className="landing-mobile-login" onClick={()=>{setLandingMenuOpen(false);setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button>
+        </nav>
+        <div className="landing-nav-actions"><button className="landing-login" onClick={()=>{setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button><button className="landing-nav-cta" onClick={()=>{setLandingMenuOpen(false);setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Start for free <ArrowUpRight size={15}/></button></div>
+        <button type="button" className="landing-menu-toggle" aria-label={landingMenuOpen ? "Close navigation" : "Open navigation"} aria-expanded={landingMenuOpen} aria-controls="landing-navigation" onClick={()=>setLandingMenuOpen(open=>!open)}>
+          {landingMenuOpen ? <X size={18}/> : <Menu size={18}/>}
+        </button>
       </header>
       <section className="landing-hero" id="platform">
         <div className="hero-copy" data-reveal="hero-copy">
