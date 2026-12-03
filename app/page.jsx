@@ -187,6 +187,7 @@ export default function Home() {
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [heroHeadline, setHeroHeadline] = useState("real progress.");
   const [taskFilter, setTaskFilter] = useState("all");
   const [taskSort, setTaskSort] = useState("due");
   const [taskTableStatusFilter, setTaskTableStatusFilter] = useState("all");
@@ -213,6 +214,54 @@ export default function Home() {
   const [recurringPriority, setRecurringPriority] = useState("medium");
   const [recurringProject, setRecurringProject] = useState("");
   const landingRootRef = useRef(null);
+
+  // Accessible hero typewriter. Keep the initial phrase stable for server rendering,
+  // then animate only when the visitor has not requested reduced motion.
+  useEffect(() => {
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) return undefined;
+
+    const phrases = ["real progress.", "big ideas.", "better days.", "bold plans."];
+    let phraseIndex = 0;
+    let currentText = phrases[0];
+    let deleting = false;
+    let timerId;
+
+    function tick() {
+      const phrase = phrases[phraseIndex];
+      if (!deleting && currentText === phrase) {
+        timerId = window.setTimeout(() => {
+          deleting = true;
+          tick();
+        }, 1350);
+        return;
+      }
+
+      if (deleting) {
+        currentText = currentText.slice(0, -1);
+        setHeroHeadline(currentText);
+        if (!currentText) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          timerId = window.setTimeout(tick, 260);
+          return;
+        }
+        timerId = window.setTimeout(tick, 42);
+        return;
+      }
+
+      currentText = phrase.slice(0, currentText.length + 1);
+      setHeroHeadline(currentText);
+      timerId = window.setTimeout(tick, 78);
+    }
+
+    timerId = window.setTimeout(() => {
+      deleting = true;
+      tick();
+    }, 1800);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
 
   // Reveal marketing sections only when they enter the viewport. The page remains
   // fully visible when motion is reduced or IntersectionObserver is unavailable.
@@ -1256,17 +1305,17 @@ export default function Home() {
       </header>
       <section className="landing-hero" id="platform">
         <div className="hero-copy" data-reveal="hero-copy">
-          <div className="hero-pill"><span className="live-dot"/> THE OPERATING SYSTEM FOR YOUR DAY <ArrowUpRight size={13}/></div>
-          <h1><span className="hero-title-line">Your ambition deserves</span><span className="hero-title-gradient">a better system.</span></h1>
-          <p className="hero-subtitle">Bring your projects, priorities, notes and plans into one beautifully connected workspace. Less busywork. More meaningful progress.</p>
+          <div className="hero-pill"><span className="live-dot"/> YOUR WORK, IN ONE CLEAR PLACE <ArrowUpRight size={13}/></div>
+          <h1 aria-label={"One space for " + heroHeadline}><span className="hero-title-line">One space for</span><span className="hero-title-gradient hero-type-line"><span className="hero-typewriter" aria-hidden="true">{heroHeadline}</span><span className="hero-type-cursor" aria-hidden="true"></span><span className="sr-only">real progress.</span></span></h1>
+          <p className="hero-subtitle">Bring tasks, projects, notes and priorities together. See what matters, know what is next, and move your best work forward.</p>
           <div className="hero-actions"><button className="hero-primary" onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Build your workspace <ArrowRight size={17}/></button><a className="hero-secondary" href="#workflow"><span className="play-button"><Play size={12} fill="currentColor"/></span> See how it works</a></div>
-          <div className="hero-proof"><div className="proof-avatars"><span>G</span><span>A</span><span>M</span><span>+</span></div><div><div className="proof-stars">★★★★★</div><p>Designed for people building something meaningful.</p></div></div>
+          <div className="hero-proof"><div className="proof-avatars"><span>DM</span></div><div><div className="proof-stars">BUILT AROUND CLARITY</div><p>Designed for people building something meaningful.</p></div></div>
           <div className="hero-trust"><span><CheckCircle2 size={14}/> Start free</span><span><ShieldCheck size={14}/> Private by design</span><span><Zap size={14}/> Set up in minutes</span></div>
         </div>
         <div className="hero-visual" data-reveal="hero-visual" aria-label="Illustrative preview of the DailyManager workspace">
           <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/>
           <div className="product-window">
-            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ overview</b></span><span className="window-status"><i/> LIVE PREVIEW</span></div>
+            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ overview</b></span><span className="window-status"><i/> PRODUCT PREVIEW</span></div>
             <div className="window-body">
               <aside className="mock-sidebar"><div className="mock-brand"><span className="landing-mark mini"><i/><i/><i/><i/></span><b>daily<span>manager</span></b></div><div className="mock-workspace">◈ &nbsp; My workspace <ChevronDown size={11}/></div><small>WORKSPACE</small><div className="mock-nav active">◫ &nbsp; Overview</div><div className="mock-nav">☷ &nbsp; My tasks <em>8</em></div><div className="mock-nav">▦ &nbsp; Projects</div><div className="mock-nav">▣ &nbsp; Planner</div><div className="mock-nav">▤ &nbsp; Notes</div><div className="mock-sidebar-bottom"><span className="mock-avatar">G</span><span><b>Godwin's space</b><small>Personal workspace</small></span></div></aside>
               <div className="mock-main"><div className="mock-greeting"><div><small>TUESDAY, YOUR WAY</small><h3>Good morning, Godwin</h3><p>Here’s your space to make things happen.</p></div><span className="mock-date">Today ↗</span></div>
@@ -1278,7 +1327,7 @@ export default function Home() {
           </div>
           <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
           <div className="floating-chip chip-bottom"><span className="chip-icon green"><ChartNoAxesCombined size={16}/></span><span><b>Momentum unlocked</b><small>Small steps add up</small></span><span className="chip-growth">+18%</span></div>
-          <div className="hero-image-tile"><div className="image-tile-art"><span>FOCUS</span><b>Make room<br/>for your best work.</b></div><small>YOUR NEXT CHAPTER <ArrowUpRight size={12}/></small></div>
+          <div className="hero-image-tile"><div className="image-tile-art"><span>YOUR WORKSPACE</span><b>Clear the noise.<br/>Keep the momentum.</b></div><small>ONE PLACE TO MOVE FORWARD <ArrowUpRight size={12}/></small></div>
         </div>
       </section>
       <section className="landing-marquee" aria-label="DailyManager benefits">
