@@ -1509,34 +1509,7 @@ export default function Home() {
           </div>
               </div>
             </div>
-          </div>{heroPreviewTab === "Planner" && (
-                  <>
-                    <div className="mock-planner-heading"><b>This week</b><span>Monday – Friday</span></div>
-                    <div className="mock-planner-grid">
-                      {[
-                        {day:"MON",date:"12",task:"Roadmap",tone:"orange"},
-                        {day:"TUE",date:"13",task:"Content",tone:"green"},
-                        {day:"WED",date:"14",task:"Review",tone:"purple"},
-                        {day:"THU",date:"15",task:"Planning",tone:"orange"},
-                        {day:"FRI",date:"16",task:"Handoff",tone:"green"},
-                      ].map(day=>(
-                        <div className="mock-planner-day" key={day.day}>
-                          <small>{day.day}</small><b>{day.date}</b>
-                          <span className={`planner-event planner-event-${day.tone}`}>{day.task}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mock-card mock-next-up">
-                      <div className="mock-card-head"><b>Next up</b><small>Today · 10:30</small></div>
-                      <div className="mock-task"><i className="task-dot task-dot-orange"/> <span><b>Review product roadmap</b><small>Product studio · Focus time</small></span><em>45 min</em></div>
-                    </div>
-                    <div className="mock-tour-foot"><span><CalendarDays size={12}/> Plan your week</span><span><Clock size={12}/> Protect focus time</span></div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
+          </div>          <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
           <div className="floating-chip chip-bottom"><span className="chip-icon green"><ChartNoAxesCombined size={16}/></span><span><b>Momentum unlocked</b><small>Small steps add up</small></span><span className="chip-growth">+18%</span></div>
           <div className="hero-image-tile"><div className="image-tile-art"><span>YOUR WORKSPACE</span><b>Clear the noise.<br/>Keep the momentum.</b></div><small>ONE PLACE TO MOVE FORWARD <ArrowUpRight size={12}/></small></div>
         </div>
