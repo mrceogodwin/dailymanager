@@ -2101,8 +2101,8 @@
   box-shadow:inset 0 1px rgba(255,255,255,.2),0 7px 15px rgba(0,0,0,.22);
 }
 .dm-premium-dashboard .footer { border-top:1px solid rgba(255,255,255,.055); }
-.dm-premium-dashboard [data-theme="light"] { color-scheme:light; }
 .dm-premium-dashboard[data-theme="light"] {
+  color-scheme: light;
   --dm-depth-shadow:0 16px 36px rgba(42,38,34,.075),0 3px 8px rgba(42,38,34,.045);
   --dm-depth-shadow-hover:0 22px 44px rgba(42,38,34,.12),0 7px 14px rgba(42,38,34,.06);
   background:radial-gradient(ellipse at 85% 0%,rgba(255,135,95,.09),transparent 35%),#f5f3f0;
