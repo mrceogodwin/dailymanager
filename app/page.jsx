@@ -132,6 +132,14 @@ const MODULE_NAV = TOOL_CATEGORIES.map((item) => ({ label: item.name, icon: MODU
 const inputStyle = { width: "100%", padding: "12px 13px", borderRadius: 11, border: "1px solid var(--line, #303538)", background: "#101213", color: "var(--text, #f4f2ef)", outline: "none" };
 const buttonStyle = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, border: "1px solid #ff9b73", borderRadius: 11, padding: "11px 15px", background: "linear-gradient(135deg,#ffc09d,#ff754a)", color: "#291109", fontWeight: 800, cursor: "pointer" };
 
+const LANDING_FAQS = [
+  { question: "Can I use DailyManager for free?", answer: "Yes. The Starter workspace is free. Pro is shown as a plan preview only, and paid billing is not active yet." },
+  { question: "What can I do in DailyManager today?", answer: "You can organise tasks and projects, keep notes, and review your workspace overview. Other areas are being developed and are labelled in the product so you can see what is available." },
+  { question: "Do I need a payment card to get started?", answer: "No card is required to create a Starter workspace." },
+  { question: "Can I invite people to my workspace?", answer: "Workspace owners can invite teammates from Settings and choose a workspace role." },
+  { question: "Are the product-tour tasks real?", answer: "No. The tasks, projects and planner items in the homepage tour are sample data to demonstrate the interface. They do not change your workspace." },
+];
+
 export default function Home() {
   const [authMode, setAuthMode] = useState("signup");
   const [authForm, setAuthForm] = useState({ name: "", email: "", password: "" });
@@ -187,6 +195,18 @@ export default function Home() {
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [heroHeadline, setHeroHeadline] = useState("real progress.");
+  const [heroPreviewTab, setHeroPreviewTab] = useState("Overview");
+  const [previewTaskItems, setPreviewTaskItems] = useState([
+    { id: "roadmap", title: "Review product roadmap", project: "Product studio", priority: "High", due: "Today", status: "To do" },
+    { id: "launch", title: "Prepare launch content", project: "Marketing", priority: "Medium", due: "Today", status: "In progress" },
+    { id: "update", title: "Send project update", project: "Operations", priority: "Medium", due: "Tomorrow", status: "Done" },
+    { id: "feedback", title: "Gather client feedback", project: "Client portal", priority: "Low", due: "Friday", status: "To do" },
+  ]);
+  const [previewSelectedProject, setPreviewSelectedProject] = useState("website");
+  const [previewPlannerDay, setPreviewPlannerDay] = useState("TUE");
+  const [landingMenuOpen, setLandingMenuOpen] = useState(false);
   const [taskFilter, setTaskFilter] = useState("all");
   const [taskSort, setTaskSort] = useState("due");
   const [taskTableStatusFilter, setTaskTableStatusFilter] = useState("all");
@@ -213,6 +233,54 @@ export default function Home() {
   const [recurringPriority, setRecurringPriority] = useState("medium");
   const [recurringProject, setRecurringProject] = useState("");
   const landingRootRef = useRef(null);
+
+  // Accessible hero typewriter. Keep the initial phrase stable for server rendering,
+  // then animate only when the visitor has not requested reduced motion.
+  useEffect(() => {
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (reducedMotion) return undefined;
+
+    const phrases = ["real progress.", "big ideas.", "better days.", "bold plans."];
+    let phraseIndex = 0;
+    let currentText = phrases[0];
+    let deleting = false;
+    let timerId;
+
+    function tick() {
+      const phrase = phrases[phraseIndex];
+      if (!deleting && currentText === phrase) {
+        timerId = window.setTimeout(() => {
+          deleting = true;
+          tick();
+        }, 1350);
+        return;
+      }
+
+      if (deleting) {
+        currentText = currentText.slice(0, -1);
+        setHeroHeadline(currentText);
+        if (!currentText) {
+          deleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          timerId = window.setTimeout(tick, 260);
+          return;
+        }
+        timerId = window.setTimeout(tick, 42);
+        return;
+      }
+
+      currentText = phrase.slice(0, currentText.length + 1);
+      setHeroHeadline(currentText);
+      timerId = window.setTimeout(tick, 78);
+    }
+
+    timerId = window.setTimeout(() => {
+      deleting = true;
+      tick();
+    }, 1800);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
 
   // Reveal marketing sections only when they enter the viewport. The page remains
   // fully visible when motion is reduced or IntersectionObserver is unavailable.
@@ -1251,34 +1319,206 @@ export default function Home() {
       <div className="landing-glow landing-glow-one"/><div className="landing-glow landing-glow-two"/>
       <header className="landing-nav" data-reveal="nav">
         <a className="landing-brand" href="#" onClick={e=>e.preventDefault()}><span className="landing-mark"><i/><i/><i/><i/></span><span>daily<span className="brand-accent">manager</span><small>MAKE SPACE FOR BIG THINGS</small></span></a>
-        <nav className="landing-links"><a href="#platform">Platform</a><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#plans">Plans</a></nav>
-        <div className="landing-nav-actions"><button className="landing-login" onClick={()=>{setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button><button className="landing-nav-cta" onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Start for free <ArrowUpRight size={15}/></button></div>
+        <nav id="landing-navigation" aria-label="Main navigation" className="landing-links" data-open={landingMenuOpen ? "true" : "false"}>
+          <a href="#platform" onClick={()=>setLandingMenuOpen(false)}>Platform</a>
+          <a href="#features" onClick={()=>setLandingMenuOpen(false)}>Features</a>
+          <a href="#workflow" onClick={()=>setLandingMenuOpen(false)}>How it works</a>
+          <a href="#plans" onClick={()=>setLandingMenuOpen(false)}>Plans</a>
+          <button className="landing-mobile-login" onClick={()=>{setLandingMenuOpen(false);setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button>
+        </nav>
+        <div className="landing-nav-actions"><button className="landing-login" onClick={()=>{setAuthMode("login");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Log in</button><button className="landing-nav-cta" onClick={()=>{setLandingMenuOpen(false);setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Start for free <ArrowUpRight size={15}/></button></div>
+        <button type="button" className="landing-menu-toggle" aria-label={landingMenuOpen ? "Close navigation" : "Open navigation"} aria-expanded={landingMenuOpen} aria-controls="landing-navigation" onClick={()=>setLandingMenuOpen(open=>!open)}>
+          {landingMenuOpen ? <X size={18}/> : <Menu size={18}/>}
+        </button>
       </header>
       <section className="landing-hero" id="platform">
         <div className="hero-copy" data-reveal="hero-copy">
-          <div className="hero-pill"><span className="live-dot"/> THE OPERATING SYSTEM FOR YOUR DAY <ArrowUpRight size={13}/></div>
-          <h1><span className="hero-title-line">Your ambition deserves</span><span className="hero-title-gradient">a better system.</span></h1>
-          <p className="hero-subtitle">Bring your projects, priorities, notes and plans into one beautifully connected workspace. Less busywork. More meaningful progress.</p>
+          <div className="hero-pill"><span className="live-dot"/> YOUR WORK, IN ONE CLEAR PLACE <ArrowUpRight size={13}/></div>
+          <h1 aria-label={"One space for " + heroHeadline}><span className="hero-title-line">One space for</span><span className="hero-title-gradient hero-type-line"><span className="hero-typewriter" aria-hidden="true">{heroHeadline}</span><span className="hero-type-cursor" aria-hidden="true"></span><span className="sr-only">real progress.</span></span></h1>
+          <p className="hero-subtitle">Bring tasks, projects, notes and priorities together. See what matters, know what is next, and move your best work forward.</p>
           <div className="hero-actions"><button className="hero-primary" onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Build your workspace <ArrowRight size={17}/></button><a className="hero-secondary" href="#workflow"><span className="play-button"><Play size={12} fill="currentColor"/></span> See how it works</a></div>
-          <div className="hero-proof"><div className="proof-avatars"><span>G</span><span>A</span><span>M</span><span>+</span></div><div><div className="proof-stars">★★★★★</div><p>Designed for people building something meaningful.</p></div></div>
+          <div className="hero-proof"><div className="proof-avatars"><span>DM</span></div><div><div className="proof-stars">BUILT AROUND CLARITY</div><p>Designed for people building something meaningful.</p></div></div>
           <div className="hero-trust"><span><CheckCircle2 size={14}/> Start free</span><span><ShieldCheck size={14}/> Private by design</span><span><Zap size={14}/> Set up in minutes</span></div>
         </div>
         <div className="hero-visual" data-reveal="hero-visual" aria-label="Illustrative preview of the DailyManager workspace">
           <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/>
           <div className="product-window">
-            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ overview</b></span><span className="window-status"><i/> LIVE PREVIEW</span></div>
+            <div className="window-top"><div className="window-dots"><i/><i/><i/></div><span>daily manager <b>/ {heroPreviewTab.toLowerCase()}</b></span><span className="window-status"><i/> INTERACTIVE TOUR</span></div>
             <div className="window-body">
-              <aside className="mock-sidebar"><div className="mock-brand"><span className="landing-mark mini"><i/><i/><i/><i/></span><b>daily<span>manager</span></b></div><div className="mock-workspace">◈ &nbsp; My workspace <ChevronDown size={11}/></div><small>WORKSPACE</small><div className="mock-nav active">◫ &nbsp; Overview</div><div className="mock-nav">☷ &nbsp; My tasks <em>8</em></div><div className="mock-nav">▦ &nbsp; Projects</div><div className="mock-nav">▣ &nbsp; Planner</div><div className="mock-nav">▤ &nbsp; Notes</div><div className="mock-sidebar-bottom"><span className="mock-avatar">G</span><span><b>Godwin's space</b><small>Personal workspace</small></span></div></aside>
-              <div className="mock-main"><div className="mock-greeting"><div><small>TUESDAY, YOUR WAY</small><h3>Good morning, Godwin</h3><p>Here’s your space to make things happen.</p></div><span className="mock-date">Today ↗</span></div>
-                <div className="mock-focus"><div className="mock-focus-icon"><Sparkles size={17}/></div><div><small>YOUR DAILY FOCUS</small><b className="mock-typing-line">Make progress on what matters.</b><span>One clear next step changes everything.</span></div><div className="mock-focus-art"><i/><i/><i/><i/><i/></div></div>
-                <div className="mock-stat-grid"><div className="mock-stat"><small>Open tasks</small><b>08</b><span className="mock-orange">↗ Keep moving</span></div><div className="mock-stat"><small>Completed</small><b>24</b><span className="mock-green">+12% this week</span></div><div className="mock-stat"><small>Projects</small><b>04</b><span>Across your workspace</span></div></div>
-                <div className="mock-lower"><div className="mock-card"><div className="mock-card-head"><b>Focus queue</b><small>View all ↗</small></div><div className="mock-task"><i/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div><div className="mock-task"><i/> <span><b>Prepare launch content</b><small>Marketing · Medium priority</small></span><em>Tomorrow</em></div><div className="mock-task"><i/> <span><b>Send project update</b><small>Operations · Low priority</small></span><em>Friday</em></div></div><div className="mock-card mock-progress-card"><div className="mock-card-head"><b>Weekly momentum</b><span>↗</span></div><strong>76<span>%</span></strong><small>You're building a good rhythm.</small><div className="mock-chart">{[30,52,40,68,48,83,62,94,72,85,57,78].map((v,i)=><i key={i} style={{height:v+"%"}}/>)}</div><div className="mock-chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span></div></div></div>
+              <aside className="mock-sidebar" aria-label="Preview sections">
+                <div className="mock-brand"><span className="landing-mark mini"><i/><i/><i/><i/></span><b>daily<span>manager</span></b></div>
+                <div className="mock-workspace">◈ &nbsp; Sample workspace <ChevronDown size={11}/></div>
+                <small>EXPLORE</small>
+                {[
+                  { label: "Overview", glyph: "◫" },
+                  { label: "Tasks", glyph: "☷", count: "8" },
+                  { label: "Projects", glyph: "▦" },
+                  { label: "Planner", glyph: "▣" },
+                ].map((tab) => (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    className={`mock-nav mock-nav-button ${heroPreviewTab === tab.label ? "active" : ""}`}
+                    aria-pressed={heroPreviewTab === tab.label}
+                    aria-label={`Show ${tab.label} preview`}
+                    onClick={() => setHeroPreviewTab(tab.label)}
+                  >
+                    <span className="mock-nav-glyph" aria-hidden="true">{tab.glyph}</span>
+                    <span>{tab.label}</span>
+                    {tab.count && <em>{tab.count}</em>}
+                  </button>
+                ))}
+                <div className="mock-sidebar-bottom"><span className="mock-avatar">DM</span><span><b>DailyManager</b><small>Sample workspace</small></span></div>
+              </aside>
+              <div key={heroPreviewTab} className={`mock-main mock-main-${heroPreviewTab.toLowerCase()}`} aria-live="polite">
+                <div className="mock-greeting">
+                  <div>
+                    <small>{heroPreviewTab === "Overview" ? "A CLEARER WAY TO WORK" : `EXPLORE / ${heroPreviewTab.toUpperCase()}`}</small>
+                    <h3>{heroPreviewTab === "Overview" ? "Your work, at a glance" : heroPreviewTab === "Tasks" ? "Keep every task moving." : heroPreviewTab === "Projects" ? "Build towards the bigger picture." : "Make room for the week ahead."}</h3>
+                    <p>{heroPreviewTab === "Overview" ? "See what needs your attention today." : heroPreviewTab === "Tasks" ? "Priorities, owners and next steps in view." : heroPreviewTab === "Projects" ? "Connect daily work to meaningful outcomes." : "Give important work a place on your calendar."}</p>
+                  </div>
+                  <span className="mock-date">Sample view</span>
+                </div>
+
+                {heroPreviewTab === "Overview" && (
+                  <>
+                    <div className="mock-focus"><div className="mock-focus-icon"><Sparkles size={17}/></div><div><small>YOUR DAILY FOCUS</small><b className="mock-typing-line">Make progress on what matters.</b><span>One clear next step changes everything.</span></div><div className="mock-focus-art"><i/><i/><i/><i/><i/></div></div>
+                    <div className="mock-stat-grid"><div className="mock-stat"><small>Open tasks</small><b>08</b><span className="mock-orange">↗ Keep moving</span></div><div className="mock-stat"><small>Completed</small><b>24</b><span className="mock-green">This week</span></div><div className="mock-stat"><small>Projects</small><b>04</b><span>In your workspace</span></div></div>
+                    <div className="mock-lower"><div className="mock-card"><div className="mock-card-head"><b>Focus queue</b><small>Next up</small></div><div className="mock-task"><i/> <span><b>Review product roadmap</b><small>Product studio · High priority</small></span><em>Today</em></div><div className="mock-task"><i/> <span><b>Prepare launch content</b><small>Marketing · Medium priority</small></span><em>Tomorrow</em></div><div className="mock-task"><i/> <span><b>Send project update</b><small>Operations · Low priority</small></span><em>Friday</em></div></div><div className="mock-card mock-progress-card"><div className="mock-card-head"><b>Weekly momentum</b><span>↗</span></div><strong>76<span>%</span></strong><small>You're building a good rhythm.</small><div className="mock-chart">{[30,52,40,68,48,83,62,94,72,85,57,78].map((v,i)=><i key={i} style={{height:v+"%"}}/>)}</div><div className="mock-chart-labels"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span></div></div></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Tasks" && (
+                  <>
+                    <div className="mock-tour-stats">
+                      <div><small>OPEN</small><b>{previewTaskItems.filter(task => task.status !== "Done").length.toString().padStart(2,"0")}</b></div>
+                      <div><small>DUE TODAY</small><b>{previewTaskItems.filter(task => task.due === "Today" && task.status !== "Done").length.toString().padStart(2,"0")}</b></div>
+                      <div><small>COMPLETED</small><b>{previewTaskItems.filter(task => task.status === "Done").length.toString().padStart(2,"0")}</b></div>
+                    </div>
+                    <div className="mock-board-toolbar"><b>Team task board</b><span>Sample data · Tap a card to move it</span></div>
+                    <div className="mock-board-grid">
+                      {["To do", "In progress", "Done"].map(status => (
+                        <div className="mock-board-column" key={status}>
+                          <div className="mock-board-column-head">
+                            <span className={"mock-board-status-dot " + (status === "To do" ? "todo" : status === "In progress" ? "doing" : "done")}/>
+                            <b>{status}</b>
+                            <em>{previewTaskItems.filter(task => task.status === status).length}</em>
+                          </div>
+                          <div className="mock-board-cards">
+                            {previewTaskItems.filter(task => task.status === status).map(task => {
+                              const order = ["To do", "In progress", "Done"];
+                              const nextStatus = order[(order.indexOf(task.status) + 1) % order.length];
+                              return (
+                                <button
+                                  type="button"
+                                  key={task.id}
+                                  className="mock-board-task"
+                                  aria-label={`Move ${task.title} to ${nextStatus}`}
+                                  onClick={() => setPreviewTaskItems(items => items.map(item => item.id === task.id ? { ...item, status: nextStatus } : item))}
+                                >
+                                  <span className="mock-board-task-top"><small>{task.project}</small><i className={"priority-mark priority-" + task.priority.toLowerCase()}/></span>
+                                  <b>{task.title}</b>
+                                  <span className="mock-board-task-bottom"><em>{task.priority}</em><small>{task.due}</small><ArrowRight size={10}/></span>
+                                </button>
+                              );
+                            })}
+                            {previewTaskItems.every(task => task.status !== status) && <div className="mock-board-empty">Nothing here yet</div>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mock-tour-foot"><span><CheckCircle2 size={12}/> Move cards between stages</span><span><Target size={12}/> Counts update instantly</span></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Projects" && (
+                  <>
+                    <div className="mock-tour-stats">
+                      <div><small>ACTIVE</small><b>04</b></div>
+                      <div><small>ON TRACK</small><b>03</b></div>
+                      <div><small>NEEDS FOCUS</small><b>01</b></div>
+                    </div>
+                    <div className="mock-card mock-tour-card mock-projects-card">
+                      <div className="mock-card-head"><b>Project portfolio</b><small>Select a project</small></div>
+                      {[
+                        {id:"website",name:"Website refresh",group:"Product · 8 tasks",value:72,color:"orange",lead:"Product team",milestone:"Polish the new homepage",due:"This week",summary:"The core pages are in place. The next milestone is refining the experience before launch."},
+                        {id:"campaign",name:"Launch campaign",group:"Marketing · 5 tasks",value:48,color:"green",lead:"Marketing team",milestone:"Approve launch creatives",due:"Next week",summary:"Campaign planning is underway. Creative approval is the next step before scheduling."},
+                        {id:"portal",name:"Client portal",group:"Operations · 12 tasks",value:31,color:"purple",lead:"Operations team",milestone:"Complete client review",due:"In two weeks",summary:"The portal is taking shape. A focused client review will help confirm the remaining work."},
+                      ].map(project=>(
+                        <button
+                          type="button"
+                          key={project.id}
+                          className={`mock-tour-project ${previewSelectedProject === project.id ? "selected" : ""}`}
+                          onClick={()=>setPreviewSelectedProject(project.id)}
+                          aria-pressed={previewSelectedProject === project.id}
+                        >
+                          <span className="mock-project-copy"><span><b>{project.name}</b><small>{project.group}</small></span><strong>{project.value}%</strong></span>
+                          <span className="mock-project-track"><i className={`project-progress-${project.color}`} style={{width:project.value+"%"}}/></span>
+                        </button>
+                      ))}
+                    </div>
+                    {[
+                      {id:"website",name:"Website refresh",lead:"Product team",milestone:"Polish the new homepage",due:"This week",summary:"The core pages are in place. The next milestone is refining the experience before launch.",value:72},
+                      {id:"campaign",name:"Launch campaign",lead:"Marketing team",milestone:"Approve launch creatives",due:"Next week",summary:"Campaign planning is underway. Creative approval is the next step before scheduling.",value:48},
+                      {id:"portal",name:"Client portal",lead:"Operations team",milestone:"Complete client review",due:"In two weeks",summary:"The portal is taking shape. A focused client review will help confirm the remaining work.",value:31},
+                    ].filter(project=>project.id===previewSelectedProject).map(project=>(
+                      <div className="mock-project-detail" key={project.id}>
+                        <div className="mock-project-detail-head"><span>SELECTED PROJECT</span><b>{project.name}</b></div>
+                        <p>{project.summary}</p>
+                        <div className="mock-project-detail-meta"><span><small>OWNER</small><b>{project.lead}</b></span><span><small>NEXT MILESTONE</small><b>{project.milestone}</b></span><span><small>TARGET</small><b>{project.due}</b></span></div>
+                        <div className="mock-project-detail-progress"><span>Overall progress</span><b>{project.value}%</b></div>
+                      </div>
+                    ))}
+                    <div className="mock-tour-foot"><span><Layers size={12}/> Choose a project to inspect</span><span><TrendingUp size={12}/> Progress and milestones</span></div>
+                  </>
+                )}
+
+                {heroPreviewTab === "Planner" && (
+                  <>
+                    <div className="mock-planner-heading"><b>This week</b><span>Choose a day to see its agenda</span></div>
+                    <div className="mock-planner-grid">
+                      {[
+                        {day:"MON",date:"12",task:"Roadmap",tone:"orange"},
+                        {day:"TUE",date:"13",task:"Content",tone:"green"},
+                        {day:"WED",date:"14",task:"Review",tone:"purple"},
+                        {day:"THU",date:"15",task:"Planning",tone:"orange"},
+                        {day:"FRI",date:"16",task:"Handoff",tone:"green"},
+                      ].map(day=>(
+                        <button
+                          type="button"
+                          className={`mock-planner-day ${previewPlannerDay === day.day ? "selected" : ""}`}
+                          key={day.day}
+                          onClick={()=>setPreviewPlannerDay(day.day)}
+                          aria-pressed={previewPlannerDay === day.day}
+                        >
+                          <small>{day.day}</small><b>{day.date}</b>
+                          <span className={`planner-event planner-event-${day.tone}`}>{day.task}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {[
+                      {day:"MON",title:"Map the next release",project:"Product studio",time:"09:30",duration:"60 min",note:"Shape the next product milestone."},
+                      {day:"TUE",title:"Review product roadmap",project:"Product studio",time:"10:30",duration:"45 min",note:"Focus time for the roadmap review."},
+                      {day:"WED",title:"Approve launch assets",project:"Marketing",time:"11:00",duration:"30 min",note:"Review the final campaign creative."},
+                      {day:"THU",title:"Plan the next sprint",project:"Operations",time:"13:00",duration:"60 min",note:"Set priorities for the next work cycle."},
+                      {day:"FRI",title:"Share weekly progress",project:"Team",time:"15:00",duration:"30 min",note:"Wrap up the week and share outcomes."},
+                    ].filter(item=>item.day===previewPlannerDay).map(item=>(
+                      <div className="mock-card mock-next-up mock-planner-agenda" key={item.day}>
+                        <div className="mock-card-head"><b>Agenda · {item.day}</b><small>{item.time}</small></div>
+                        <div className="mock-agenda-title">{item.title}</div>
+                        <div className="mock-agenda-meta"><span>{item.project}</span><span>{item.duration}</span></div>
+                        <p>{item.note}</p>
+                      </div>
+                    ))}
+                    <div className="mock-tour-foot"><span><CalendarDays size={12}/> Select a day</span><span><Clock size={12}/> Agenda updates with it</span></div>
+                  </>
+                )}
               </div>
             </div>
           </div>
           <div className="floating-chip chip-top"><span className="chip-icon violet"><Layers size={15}/></span><span><b>Everything connected</b><small>One calm workspace</small></span><CheckCircle2 size={16} className="chip-check"/></div>
           <div className="floating-chip chip-bottom"><span className="chip-icon green"><ChartNoAxesCombined size={16}/></span><span><b>Momentum unlocked</b><small>Small steps add up</small></span><span className="chip-growth">+18%</span></div>
-          <div className="hero-image-tile"><div className="image-tile-art"><span>FOCUS</span><b>Make room<br/>for your best work.</b></div><small>YOUR NEXT CHAPTER <ArrowUpRight size={12}/></small></div>
+          <div className="hero-image-tile"><div className="image-tile-art"><span>YOUR WORKSPACE</span><b>Clear the noise.<br/>Keep the momentum.</b></div><small>ONE PLACE TO MOVE FORWARD <ArrowUpRight size={12}/></small></div>
         </div>
       </section>
       <section className="landing-marquee" aria-label="DailyManager benefits">
@@ -1294,6 +1534,24 @@ export default function Home() {
       </section>      <section className="landing-workflow" id="workflow"><div className="workflow-copy" data-reveal="workflow-copy"><div className="section-kicker">BUILT AROUND YOUR FLOW</div><h2>From scattered thoughts<br/>to <span>steady progress.</span></h2><p>Start with what is on your mind. Give it structure when you need it. Then spend your energy doing the work—not managing the tools.</p><div className="workflow-steps"><div data-reveal="workflow-step"><span>01</span><p><b>Capture</b><small>Get tasks, notes and ideas out of your head.</small></p><CheckCircle2 size={17}/></div><div data-reveal="workflow-step"><span>02</span><p><b>Connect</b><small>Organize your work into projects and priorities.</small></p><CheckCircle2 size={17}/></div><div data-reveal="workflow-step"><span>03</span><p><b>Move forward</b><small>See your progress and choose your next step.</small></p><CheckCircle2 size={17}/></div></div></div><div className="workflow-visual" data-reveal="workflow-visual"><div className="workflow-glow"/><div className="workflow-note note-a"><span>IDEA / 001</span><b>Make the product<br/>feel effortless.</b><small>Captured just now</small></div><div className="workflow-note note-b"><span>PROJECT / ACTIVE</span><b>Launch a better<br/>workspace.</b><div className="workflow-meter"><i/></div><small>68% of milestones complete</small></div><div className="workflow-note note-c"><span>TODAY / NEXT STEP</span><b>Ship one useful thing.</b><span className="workflow-pill"><Check size={11}/> Ready to go</span></div><div className="workflow-orb"><small>MAKE<br/>MOMENTUM</small></div></div></section>
       <section className="landing-testimonials"><div className="testimonial-intro" data-reveal="testimonial-intro"><div className="section-kicker">MADE FOR YOUR KIND OF AMBITION</div><h2>A little more clarity<br/><span>changes everything.</span></h2><p>DailyManager is being built around a simple idea: your tools should support your work, not become the work.</p><div className="testimonial-controls"><button aria-label="Previous principle" onClick={()=>setTestimonialIndex(i=>(i+2)%3)}>←</button><span>0{testimonialIndex+1} <i/> 03</span><button aria-label="Next principle" onClick={()=>setTestimonialIndex(i=>(i+1)%3)}>→</button></div></div><div className="testimonial-stage" data-reveal="testimonial-stage"><div className="testimonial-glow"/><article className="testimonial-card testimonial-card-enter" key={testimonialIndex}><div className="testimonial-stars">A DAILYMANAGER PRINCIPLE</div><blockquote>{["“I want my workspace to make the next step feel obvious—not give me another thing to manage.”","“The best productivity system is the one that gives your attention back to the work you care about.”","“Big goals become less intimidating when the small, useful steps have somewhere to live.”"][testimonialIndex]}</blockquote><div className="testimonial-person"><span className={"testimonial-avatar avatar-"+testimonialIndex}>{"0"+(testimonialIndex+1)}</span><span><b>{["Clarity","Focus","Momentum"][testimonialIndex]}</b><small>{["Make the next step obvious","Give attention back to the work","Make progress feel manageable"][testimonialIndex]}</small></span></div><div className="testimonial-dots">{[0,1,2].map(i=><button key={i} aria-label={"Show story "+(i+1)} className={testimonialIndex===i?"selected":""} onClick={()=>setTestimonialIndex(i)}/>)}</div></article></div></section>
       <section className="landing-section" id="plans"><div className="section-kicker" data-reveal="section-kicker">SIMPLE BY DESIGN</div><div className="section-title-row" data-reveal="section-heading"><h2>A little structure.<br/><span>A lot more possibility.</span></h2><div className="billing-switch"><span>Monthly plans</span></div></div><div className="pricing-grid"><article className="price-card" data-reveal="price-card"><span className="price-eyebrow">START WITH CLARITY</span><h3>Starter</h3><p>For getting your work into one place.</p><div className="price-value"><strong>Free</strong></div><button onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Get started <ArrowRight size={15}/></button><ul><li><Check size={14}/> Personal workspace</li><li><Check size={14}/> Tasks and projects</li><li><Check size={14}/> Notes and planning</li><li><Check size={14}/> Core progress overview</li></ul></article><article className="price-card price-card-featured" data-reveal="price-card"><span className="popular-label"><Sparkles size={12}/> YOUR NEXT LEVEL</span><span className="price-eyebrow">FOR YOUR BIGGER PLANS</span><h3>Pro</h3><p>For turning a growing workload into momentum.</p><div className="price-value"><strong>Monthly plan preview</strong></div><button onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Join the early list <ArrowRight size={15}/></button><ul><li><Check size={14}/> Expanded workspace tools</li><li><Check size={14}/> Advanced insights</li><li><Check size={14}/> More customization</li><li><Check size={14}/> Future team features</li></ul><small className="price-disclaimer">Preview only. Paid billing is not active.</small></article><article className="price-card"><span className="price-eyebrow">FOR THE WAY YOU WORK</span><h3>Flexible</h3><p>A workspace that grows with your process.</p><div className="price-value"><strong>In development</strong></div><button onClick={()=>setNotice("More workspace options will be announced as they are built.")}>Explore roadmap <ArrowRight size={15}/></button><ul><li><Check size={14}/> Modular tools</li><li><Check size={14}/> Personal workflows</li><li><Check size={14}/> Connected planning</li><li><Check size={14}/> More ways to customize</li></ul></article></div></section>
+      <section className="landing-section landing-faq" id="faq" aria-labelledby="faq-heading">
+        <div className="section-kicker" data-reveal="section-kicker">GOOD TO KNOW</div>
+        <div className="section-title-row" data-reveal="section-heading">
+          <div><h2 id="faq-heading">A few things,<br/><span>made clear.</span></h2></div>
+          <p>Honest answers about what is ready, what is coming and how to get started.</p>
+        </div>
+        <div className="faq-list" data-reveal="faq-list">
+          {LANDING_FAQS.map((item, index) => {
+            const isOpen = openFaqIndex === index;
+            return <article className={"faq-item" + (isOpen ? " is-open" : "")} key={item.question}>
+              <h3><button type="button" aria-expanded={isOpen} aria-controls={"landing-faq-answer-" + index} onClick={() => setOpenFaqIndex(isOpen ? -1 : index)}>
+                <span>{item.question}</span><span className="faq-toggle" aria-hidden="true">{isOpen ? "−" : "+"}</span>
+              </button></h3>
+              <div className="faq-answer" id={"landing-faq-answer-" + index} hidden={!isOpen}><p>{item.answer}</p></div>
+            </article>;
+          })}
+        </div>
+      </section>
       <section className="landing-bottom-cta" data-reveal="bottom-cta"><div><div className="section-kicker">YOUR NEXT CHAPTER STARTS HERE</div><h2>Make space for <span>big things.</span></h2><p>Build a workspace that helps your ambition feel a little more manageable.</p></div><button onClick={()=>{setAuthMode("signup");document.getElementById("get-started")?.scrollIntoView({behavior:"smooth",block:"center"});}}>Create your workspace <ArrowRight size={17}/></button></section>
       <section className="landing-signup" id="get-started"><div className="signup-promo" data-reveal="signup-promo"><span className="section-kicker">A CALMER WAY TO GET THINGS DONE</span><h2>Start where you are.<br/><span>Build from there.</span></h2><p>Your plans do not need another tab. They need a place to come together.</p><div className="signup-benefits"><span><CheckCircle2 size={15}/> Personal workspace</span><span><CheckCircle2 size={15}/> No card required</span><span><CheckCircle2 size={15}/> Your pace, your priorities</span></div><div className="signup-decoration"><div className="deco-card deco-one"><span>THIS WEEK</span><b>Make meaningful progress.</b><div><i/><i/><i/><i/><i/></div></div><div className="deco-card deco-two"><Sparkles size={17}/><b>One thing at a time.</b><small>That is enough to begin.</small></div></div></div><div className="signup-form-card" data-reveal="signup-form"><div className="signup-card-mark"><span className="landing-mark"><i/><i/><i/><i/></span><span>{authMode==="signup"?"YOUR WORKSPACE AWAITS":"WELCOME BACK"}</span></div><h3>{authMode==="signup"?"Make it yours.":"Pick up where you left off."}</h3><p>{authMode==="signup"?"Create your account and start bringing your day together.":"Sign in to get back to your workspace."}</p>
         {authError&&<p role="alert" className="landing-error">{authError}</p>}
@@ -1376,7 +1634,7 @@ export default function Home() {
 
 
   return (
-    <main className="app-shell" data-theme={theme} style={{ minHeight: "100vh" }}>
+    <main className="app-shell dm-premium-dashboard" data-theme={theme} style={{ minHeight: "100vh" }}>
       {mobileMenuOpen && <button className="mobile-menu-backdrop" aria-label="Close navigation menu" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="workspace-sidebar" aria-label="Workspace navigation" className={`sidebar${mobileMenuOpen ? " mobile-menu-open" : ""}`}>
         <a className="brand" href="#" onClick={e => { e.preventDefault(); setActive("Overview"); setMobileMenuOpen(false); }}>
