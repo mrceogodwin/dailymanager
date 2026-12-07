@@ -70,7 +70,7 @@ export async function POST(request) {
     try {
       const token = randomBytes(32).toString("base64url");
       await query("INSERT INTO account_action_tokens (user_id,token_hash,purpose,expires_at) VALUES ($1,$2,'email_verification',NOW()+INTERVAL '24 hours')", [user.id, hashToken(token)]);
-      await sendAccountActionEmail({ to: user.email, name: user.name, purpose: "email_verification", token });
+      await sendAccountActionEmail({ to: user.email, name: user.name, purpose: "email_verification", token, appUrl: request.url });
       verificationEmailSent = true;
     } catch (emailError) {
       console.error("DailyManager verification email could not be sent after signup", emailError);
