@@ -14,6 +14,11 @@ export default function SuperAdminPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [overview, setOverview] = useState(null);
+  const [emailStatus, setEmailStatus] = useState(null);
+  const [testRecipient, setTestRecipient] = useState("");
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   const load = useCallback(async () => {
     setError(""); setNotice("");
@@ -27,6 +32,15 @@ export default function SuperAdminPage() {
   }, [provider]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { fetch("/api/super-admin/overview", { credentials: "same-origin", cache: "no-store" }).then(r => r.json()).then(data => { if (data && !data.error) setOverview(data); }).catch(() => {}); }, []);
+  useEffect(() => {
+    fetch("/api/super-admin/email-status", { credentials: "same-origin", cache: "no-store" })
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not check email settings.");
+        setEmailStatus(data);
+      })
+      .catch(error => setEmailError(error.message));
+  }, []);
 
   function update(key, value) { setValues(current => ({ ...current, [key]: value })); }
 
@@ -44,6 +58,21 @@ export default function SuperAdminPage() {
       await load();
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
+  }
+
+  async function sendEmailTest(event) {
+    event.preventDefault();
+    setEmailBusy(true); setEmailError(""); setEmailNotice("");
+    try {
+      const response = await fetch("/api/super-admin/email-status", {
+        method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: testRecipient })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not send the test email.");
+      setEmailNotice(`Test email sent to ${data.to}. Check the inbox and spam folder.`);
+    } catch (e) { setEmailError(e.message); }
+    finally { setEmailBusy(false); }
   }
 
   const keys = provider === "paystack"
@@ -109,6 +138,21 @@ export default function SuperAdminPage() {
         </form>
         {error && <p role="alert" style={{ color: "#ff9a9a" }}>{error}</p>}
         {notice && <p role="status" style={{ color: "#8fe0b0" }}>{notice}</p>}
+      </section>
+      <section style={{ border: "1px solid #283034", background: "#121719", borderRadius: 16, padding: 18, marginBottom: 18 }}>
+        <h2 style={{ fontSize: 17, marginTop: 0 }}>Transactional email delivery</h2>
+        <p style={{ color: "#9da8ab", fontSize: 12, lineHeight: 1.6 }}>DailyManager uses Resend for email verification and password recovery. The status check never exposes API keys or sender values.</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+          <strong style={{ color: emailStatus?.configured ? "#8fe0b0" : "#e8c78a" }}>{emailStatus?.configured ? "Provider configuration detected" : "Email provider not ready"}</strong>
+          {emailStatus?.missing?.length > 0 && <span style={{ color: "#b4bec0", fontSize: 12 }}>Missing: {emailStatus.missing.join(", ")}</span>}
+        </div>
+        <form onSubmit={sendEmailTest} style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <input aria-label="Test email recipient" type="email" required maxLength={254} value={testRecipient} onChange={e => setTestRecipient(e.target.value)} placeholder="admin@example.com" style={{ ...field, flex: "1 1 260px", margin: 0 }} />
+          <button disabled={emailBusy || !emailStatus?.configured} style={{ border: 0, borderRadius: 10, padding: "12px 18px", background: emailStatus?.configured ? "#ff9b73" : "#454b4f", color: emailStatus?.configured ? "#21110b" : "#c4cbcd", fontWeight: 800, cursor: emailBusy ? "wait" : "not-allowed" }}>{emailBusy ? "Sending…" : "Send test email"}</button>
+        </form>
+        {emailError && <p role="alert" style={{ color: "#ff9a9a" }}>{emailError}</p>}
+        {emailNotice && <p role="status" style={{ color: "#8fe0b0" }}>{emailNotice}</p>}
+        {!emailStatus?.configured && <p style={{ color: "#e8c78a", fontSize: 12, lineHeight: 1.6 }}>Add the missing values in Vercel → Project → Settings → Environment Variables: RESEND_API_KEY and DAILYMANAGER_FROM_EMAIL. Verification and reset links use this deployment's HTTPS host automatically; set DAILYMANAGER_APP_URL only if you need a fixed canonical URL. Redeploy after changing environment variables.</p>}
       </section>
       <section style={{ border: "1px solid #283034", background: "#121719", borderRadius: 16, padding: 18 }}>
         <h2 style={{ fontSize: 17, marginTop: 0 }}>Webhook endpoints</h2>

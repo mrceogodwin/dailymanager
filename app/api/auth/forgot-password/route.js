@@ -25,7 +25,7 @@ export async function POST(request) {
       const token = randomBytes(32).toString("base64url");
       await query("UPDATE account_action_tokens SET consumed_at=NOW() WHERE user_id=$1 AND purpose='password_reset' AND consumed_at IS NULL", [user.id]);
       await query("INSERT INTO account_action_tokens (user_id, token_hash, purpose, expires_at) VALUES ($1,$2,'password_reset',NOW()+INTERVAL '30 minutes')", [user.id, hashToken(token)]);
-      try { await sendAccountActionEmail({ to: user.email, name: user.name, purpose: "password_reset", token }); }
+      try { await sendAccountActionEmail({ to: user.email, name: user.name, purpose: "password_reset", token, appUrl: request.url }); }
       catch (error) { console.error("DailyManager password reset email could not be delivered", error); }
     }
     return NextResponse.json({ message: GENERIC });
