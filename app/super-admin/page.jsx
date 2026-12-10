@@ -152,7 +152,7 @@ export default function SuperAdminPage() {
         </form>
         {emailError && <p role="alert" style={{ color: "#ff9a9a" }}>{emailError}</p>}
         {emailNotice && <p role="status" style={{ color: "#8fe0b0" }}>{emailNotice}</p>}
-        {!emailStatus?.configured && <p style={{ color: "#e8c78a", fontSize: 12, lineHeight: 1.6 }}>Add the missing values in Vercel → Project → Settings → Environment Variables, then redeploy: RESEND_API_KEY and DAILYMANAGER_FROM_EMAIL. DAILYMANAGER_APP_URL is already set for this project.</p>}
+        {!emailStatus?.configured && <p style={{ color: "#e8c78a", fontSize: 12, lineHeight: 1.6 }}>Add the missing values in Vercel → Project → Settings → Environment Variables: RESEND_API_KEY and DAILYMANAGER_FROM_EMAIL. Verification and reset links use this deployment's HTTPS host automatically; set DAILYMANAGER_APP_URL only if you need a fixed canonical URL. Redeploy after changing environment variables.</p>}
       </section>
       <section style={{ border: "1px solid #283034", background: "#121719", borderRadius: 16, padding: 18 }}>
         <h2 style={{ fontSize: 17, marginTop: 0 }}>Webhook endpoints</h2>
